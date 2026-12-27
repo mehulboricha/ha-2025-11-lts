@@ -55,7 +55,7 @@ jobs:
       - uses: docker/setup-buildx-action@v3
 
       - name: Build hardened armv7l image
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .
           platforms: linux/arm/v7
@@ -96,7 +96,7 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build and push multi-arch hardened image
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .
           platforms: linux/arm/v7,linux/amd64
