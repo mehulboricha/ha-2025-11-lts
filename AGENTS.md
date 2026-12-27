@@ -1,6 +1,8 @@
 # AGENTS.md — `ha-2025-11-lts` Project Blueprint & Engineering Log
 
-> **Living Document Rule:** Keep this file updated automatically whenever patches, toggles, dependencies, CI workflows, or verification tests change. It serves both as agent orientation and as a complete regeneration blueprint if the repository ever needs to be recreated from scratch.
+> **Living Document & Consistency Rules:**
+> - Keep this file updated automatically whenever patches, toggles, dependencies, CI workflows, or verification tests change. It serves both as agent orientation and as a complete regeneration blueprint if the repository ever needs to be recreated from scratch.
+> - **Full-Repo Consistency Check:** Whenever renaming options, changing default toggles, or bumping package versions, grep the entire repository (`README.md`, `CHANGELOG.md`, `AGENTS.md`, `docker-compose.example.yml`, `CONTRIBUTING.md`, `docs/`) and update every stale reference before committing.
 
 ---
 
@@ -19,8 +21,8 @@
 ## 2. Architecture & Design Decisions
 
 ### Dual Deployment From One Shared Core (Zero Duplication)
-- **Mode A (`s6-overlay` Runtime Auto-Patch):** Mount `apply-patches.sh` -> `/etc/cont-init.d/99-ha-lts-patch:ro` and `patches/` -> `/opt/ha-lts/patches:ro`, with `/config/.ha-lts-cache` for persistent wheel caching. `apply-patches.sh` uses `#!/command/with-contenv sh`.
-- **Mode B (Pre-Baked `Dockerfile` & GHCR Image):** `Dockerfile` runs `sh /opt/ha-lts/apply-patches.sh` (explicit `sh` bypasses `with-contenv` because `/run/s6/container_environment` does not exist at `docker build` time), sets `HA_LTS_FAIL_OPEN=0`, and cleans build caches + `*.ha-lts.bak` files.
+- **Option 1 — Pre-Baked `Dockerfile` & GHCR Image (Primary in README):** `Dockerfile` runs `sh /opt/ha-lts/apply-patches.sh` (explicit `sh` bypasses `with-contenv` because `/run/s6/container_environment` does not exist at `docker build` time), sets `HA_LTS_FAIL_OPEN=0`, bakes `tests/verify.py` into `/opt/ha-lts/verify.py`, and cleans build caches + `*.ha-lts.bak` files.
+- **Option 2 — `s6-overlay` Runtime Auto-Patch:** Mount `apply-patches.sh` -> `/etc/cont-init.d/99-ha-lts-patch:ro` and `patches/` -> `/opt/ha-lts/patches:ro`, with `/config/.ha-lts-cache` for persistent wheel caching. `apply-patches.sh` uses `#!/command/with-contenv sh`.
 - **Exit Code Contract** between `apply-patches.sh` and `patches/[0-9][0-9]-*`:
   - `0` -> `APPLIED`
   - `10` -> `ALREADY_PATCHED` (idempotent fast-skip, `<1s` on restarts)
@@ -101,7 +103,7 @@
   3. `CVE-2026-64825` PoC: crafted `./backup.json` `name` traversal rejected with `InvalidBackupFilename` in both `read_backup()` and `CoreLocalBackupAgent.get_new_backup_path()`.
   4. `CVE-2026-91129` PoC: local `aiohttp.web.TestServer` confirming cross-origin loopback/DNS-rebinding redirects raise `SSRFRedirectError` while direct loopback and relative redirects return `200`.
   5. `CVE-2026-91131` & `CVE-2026-75515` PoC: `is_valid_location()` + `client_factory._ipv6_hosts_match`.
-  6. Alpine TLS (`OpenSSL 3.5.10+`), CA certs, `aiohttp >= 3.13.4`, and `pip check`.
+  6. Alpine TLS (`OpenSSL 3.5.10+`), CA certs, `aiohttp >= 3.14.4`, and `pip check`.
   7. `aiowebostv >= 2.0.3` and all `homeassistant.components.webostv` modules import cleanly.
   8. `urllib3 >= 2.8.0`, `anyio >= 4.14.2`, `werkzeug >= 3.1.9`, and `authlib >= 1.9.1`.
 - **Mandatory Live Home Assistant Boot Smoke Test:** Before pushing any code/patch change, always boot a real local Home Assistant container (`s6-overlay` `/init` + fresh `/config` dir), wait for `http://127.0.0.1:18123/` to return HTTP `200`, verify zero `ERROR`/`CRITICAL`/`Traceback` lines in `docker logs`, and clean up:

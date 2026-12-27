@@ -69,7 +69,7 @@ docker compose pull && docker compose up -d
 docker buildx build --platform linux/arm/v7 --load -t ha-2025-11-lts:2025.11.3 .
 ```
 
-To build without the `aiohttp==3.13.4` bump:
+To build without the `aiohttp==3.14.4` bump:
 
 ```sh
 docker buildx build --platform linux/arm/v7 --build-arg HA_LTS_UPGRADE_AIOHTTP=0 --load -t ha-2025-11-lts:2025.11.3 .
@@ -133,7 +133,7 @@ Run the functional & exploit-regression test suite ([`tests/verify.py`](tests/ve
 # Pre-baked GHCR image (works offline):
 docker exec homeassistant /usr/local/bin/python3 /opt/ha-lts/verify.py
 
-# Or from a local repo clone (Mode A):
+# Or from a local repo clone (Option 2):
 docker exec -i homeassistant /usr/local/bin/python3 - < tests/verify.py
 ```
 
@@ -169,10 +169,10 @@ Plan your migration to 64-bit hardware (`linux/arm64` or `linux/amd64`) before M
 
 ## Migrating from `ha-2025-11-orjson-patch` & `ha-2025-11-webostv-fix`
 
-1. **If switching to the pre-baked GHCR image (Mode B):**
+1. **If switching to the pre-baked GHCR image (Option 1):**
    - Set `image: ghcr.io/mehulboricha/ha-2025-11-lts:2025.11.3` in `docker-compose.yml` and remove `./99-patch-orjson:/etc/cont-init.d/99-patch-orjson:ro`.
    - Optionally remove `/config/custom_components/webostv` (and `/config/.orjson-patch-wheels`), since both are now built into the image.
-2. **If using Mode A (`s6-overlay` runtime auto-patch):**
+2. **If using the `s6-overlay` runtime auto-patch (Option 2):**
    - Replace the old volume mount in `docker-compose.yml`:
      ```diff
      - - ./99-patch-orjson:/etc/cont-init.d/99-patch-orjson:ro
