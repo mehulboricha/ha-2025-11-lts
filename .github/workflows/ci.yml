@@ -102,6 +102,5 @@ jobs:
           platforms: linux/arm/v7,linux/amd64
           push: true
           tags: |
-            ghcr.io/${{ github.repository_owner }}/ha-2025-11-lts:2025.11.3
-            ghcr.io/${{ github.repository_owner }}/ha-2025-11-lts:2025.11.3-${{ steps.meta.outputs.date_tag }}
             ghcr.io/${{ github.repository_owner }}/ha-2025-11-lts:latest
+            ghcr.io/${{ github.repository_owner }}/ha-2025-11-lts:${{ steps.meta.outputs.date_tag }}

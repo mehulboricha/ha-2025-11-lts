@@ -1,4 +1,4 @@
-# ha-2025-11-lts
+# HA 2025.11 LTS (`ha-2025-11-lts`)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![CI](https://github.com/mehulboricha/ha-2025-11-lts/actions/workflows/ci.yml/badge.svg)](https://github.com/mehulboricha/ha-2025-11-lts/actions/workflows/ci.yml)
@@ -14,7 +14,7 @@ Home Assistant `2025.12` dropped 32-bit ARM (`armv7l`) support, making `2025.11.
 - **Upgraded `aiohttp` (`3.14.4`)** (`cp313-musllinux_1_2_armv7l`, fixing 20+ `PYSEC-2026-*` CVEs)
 - **Upgraded Core/transport deps** (`urllib3 2.8.0`, `anyio 4.14.2`, `werkzeug 3.1.9`, `authlib 1.9.1`)
 - **Backported LG webOS TV (`2026.12.3`) + `aiowebostv==2.0.3`** for modern LG TV pairing
-- **Offline-resilient, fail-open** `s6-overlay` boot hook or pre-baked multi-arch GHCR image (`ghcr.io/mehulboricha/ha-2025-11-lts:2025.11.3`)
+- **Offline-resilient, fail-open** `s6-overlay` boot hook or pre-baked multi-arch GHCR image (`ghcr.io/mehulboricha/ha-2025-11-lts:latest`)
 
 ---
 
@@ -48,7 +48,7 @@ Pull and run the pre-baked hardened multi-arch image (`linux/arm/v7`, `linux/amd
 services:
   homeassistant:
     container_name: homeassistant
-    image: ghcr.io/mehulboricha/ha-2025-11-lts:2025.11.3
+    image: ghcr.io/mehulboricha/ha-2025-11-lts:latest
     restart: unless-stopped
     privileged: true
     network_mode: host
@@ -66,13 +66,13 @@ docker compose pull && docker compose up -d
 <summary>Or build the image yourself from Dockerfile</summary>
 
 ```sh
-docker buildx build --platform linux/arm/v7 --load -t ha-2025-11-lts:2025.11.3 .
+docker buildx build --platform linux/arm/v7 --load -t ha-2025-11-lts:latest .
 ```
 
 To build without the `aiohttp==3.14.4` bump:
 
 ```sh
-docker buildx build --platform linux/arm/v7 --build-arg HA_LTS_UPGRADE_AIOHTTP=0 --load -t ha-2025-11-lts:2025.11.3 .
+docker buildx build --platform linux/arm/v7 --build-arg HA_LTS_UPGRADE_AIOHTTP=0 --load -t ha-2025-11-lts:latest .
 ```
 
 </details>
@@ -170,7 +170,7 @@ Plan your migration to 64-bit hardware (`linux/arm64` or `linux/amd64`) before M
 ## Migrating from `ha-2025-11-orjson-patch` & `ha-2025-11-webostv-fix`
 
 1. **If switching to the pre-baked GHCR image (Option 1):**
-   - Set `image: ghcr.io/mehulboricha/ha-2025-11-lts:2025.11.3` in `docker-compose.yml` and remove `./99-patch-orjson:/etc/cont-init.d/99-patch-orjson:ro`.
+   - Set `image: ghcr.io/mehulboricha/ha-2025-11-lts:latest` in `docker-compose.yml` and remove `./99-patch-orjson:/etc/cont-init.d/99-patch-orjson:ro`.
    - Optionally remove `/config/custom_components/webostv` (and `/config/.orjson-patch-wheels`), since both are now built into the image.
 2. **If using the `s6-overlay` runtime auto-patch (Option 2):**
    - Replace the old volume mount in `docker-compose.yml`:
