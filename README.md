@@ -2,8 +2,8 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![CI](https://github.com/mehulboricha/ha-2025-11-lts/actions/workflows/ci.yml/badge.svg)](https://github.com/mehulboricha/ha-2025-11-lts/actions/workflows/ci.yml)
-[![GHCR](https://img.shields.io/badge/GHCR-ghcr.io%2Fmehulboricha%2Fha--2025--11--lts%3Alatest-2496ED?logo=docker&logoColor=white)](https://github.com/mehulboricha/ha-2025-11-lts/pkgs/container/ha-2025-11-lts)
-[![Target](https://img.shields.io/badge/Target-HA%202025.11.3%20%C2%B7%20armv7l%20%2F%20amd64%20%C2%B7%20Alpine%203.22-41BDF5)](https://github.com/home-assistant/core/releases/tag/2025.11.3)
+[![GHCR](https://img.shields.io/static/v1?label=GHCR&message=ha-2025-11-lts%3Alatest&color=2496ED&logo=docker&logoColor=white)](https://github.com/mehulboricha/ha-2025-11-lts/pkgs/container/ha-2025-11-lts)
+[![Target](https://img.shields.io/static/v1?label=Target&message=HA%202025.11.3%20%C2%B7%20armv7l%20%2F%20amd64%20%C2%B7%20Alpine%203.22&color=41BDF5)](https://github.com/home-assistant/core/releases/tag/2025.11.3)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
 Unified, modular Long-Term Support (LTS) security, OS hardening, and integration compatibility patchset for **`ghcr.io/home-assistant/home-assistant:2025.11.3`** (`linux/arm/v7`, Raspberry Pi 2 / 3), consolidating and superseding [`ha-2025-11-orjson-patch`](https://github.com/mehulboricha/ha-2025-11-orjson-patch) and [`ha-2025-11-webostv-fix`](https://github.com/mehulboricha/ha-2025-11-webostv-fix).
