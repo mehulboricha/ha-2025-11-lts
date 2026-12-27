@@ -10,7 +10,7 @@
 ## 1. Mission & Target Environment
 
 - **Repository:** `https://github.com/mehulboricha/ha-2025-11-lts` (MIT License)
-- **Published Container Image:** `ghcr.io/mehulboricha/ha-2025-11-lts:latest` (and dated `:YYYYMMDD`), multi-arch (`linux/arm/v7`, `linux/amd64`), public GHCR package.
+- **Published Container Image:** `ghcr.io/mehulboricha/ha-2025-11-lts:latest`, multi-arch (`linux/arm/v7`, `linux/amd64`), public GHCR package (older versions pruned after each successful push).
 - **Target Base Image:** `ghcr.io/home-assistant/home-assistant:2025.11.3` (tag `:2025.11` also resolves to `2025.11.3`).
 - **Target Runtime:** `linux/arm/v7` (`armv7l`, Raspberry Pi 2 / 3), Alpine Linux `3.22.x` (`musl`), Python `3.13.9`, `s6-overlay`.
 - **Superseded Repositories (both carry deprecation banners pointing here):**
@@ -119,7 +119,7 @@
   - Runs on `push` to `main`, `pull_request`, weekly `schedule` (`0 3 * * 0` UTC), and `workflow_dispatch`.
   - `verify-amd64`: native build + `/opt/ha-lts/verify.py --allow-non-armv7` + informational `trivy` & `pip-audit` scans.
   - `verify-armv7`: QEMU `linux/arm/v7` build + full `/opt/ha-lts/verify.py`.
-  - `publish-ghcr`: on non-PR runs, builds & pushes `linux/arm/v7,linux/amd64` to `ghcr.io/mehulboricha/ha-2025-11-lts:latest` and `:YYYYMMDD`.
+  - `publish-ghcr`: on non-PR runs, builds & pushes `linux/arm/v7,linux/amd64` to `ghcr.io/mehulboricha/ha-2025-11-lts:latest` (`provenance: false`, `sbom: false`) and prunes all older GHCR package versions without the `latest` tag.
 - **Additional Docs:** `docs/HARDENING.md` (Tailscale/WireGuard, Cloudflare mTLS, `configuration.yaml` `http:`, Caddy/Nginx headers).
 
 ---

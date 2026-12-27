@@ -78,10 +78,6 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Set dated rollback tag
-        id: meta
-        run: echo "date_tag=$(date -u +%Y%m%d)" >> "$GITHUB_OUTPUT"
-
       - uses: docker/setup-qemu-action@v4
         with:
           platforms: arm
@@ -101,6 +97,19 @@ jobs:
           context: .
           platforms: linux/arm/v7,linux/amd64
           push: true
-          tags: |
-            ghcr.io/${{ github.repository_owner }}/ha-2025-11-lts:latest
-            ghcr.io/${{ github.repository_owner }}/ha-2025-11-lts:${{ steps.meta.outputs.date_tag }}
+          provenance: false
+          sbom: false
+          tags: ghcr.io/${{ github.repository_owner }}/ha-2025-11-lts:latest
+
+      - name: Prune older GHCR package versions
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          pkg_url="/users/${{ github.repository_owner }}/packages/container/ha-2025-11-lts/versions"
+          gh api --paginate "$pkg_url" \
+            --jq '.[] | select((.metadata.container.tags // []) | index("latest") | not) | .id' \
+          | while read -r vid; do
+              [ -z "$vid" ] && continue
+              echo "Deleting old GHCR version id: $vid"
+              gh api -X DELETE "$pkg_url/$vid" || true
+            done

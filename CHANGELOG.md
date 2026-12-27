@@ -17,4 +17,4 @@ All notable changes to `ha-2025-11-lts` will be documented in this file.
 - `09-core-deps-security.sh`: Upgrades `urllib3==2.8.0`, `anyio==4.14.2`, `werkzeug==3.1.9`, `authlib==1.9.1` (zero `pip check` conflicts).
 - Dual deployment via `s6-overlay` (`apply-patches.sh` mounted at `/etc/cont-init.d/99-ha-lts-patch`) and optional multi-stage `Dockerfile`.
 - Functional & exploit-regression test suite (`tests/verify.py`, also baked into `/opt/ha-lts/verify.py` in the image).
-- Weekly scheduled GHCR rebuilds (`:latest`, `:YYYYMMDD`), `trivy` + `pip-audit` CI scans, OCI labels, and [docs/HARDENING.md](docs/HARDENING.md).
+- Weekly scheduled GHCR rebuilds (`:latest`, automatically pruning older package versions), `trivy` + `pip-audit` CI scans, OCI labels, and [docs/HARDENING.md](docs/HARDENING.md).

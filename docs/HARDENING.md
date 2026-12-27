@@ -66,7 +66,7 @@ location / {
 
 ---
 
-## 4. Keep Companion Apps & Rollback Tags Ready
+## 4. Keep Companion Apps Updated
 
 - **Mobile Apps:** Keep the iOS and Android Home Assistant Companion Apps updated from the App Store / Play Store.
-- **Dated Rollback Tags:** Every weekly/push build publishes an immutable `ghcr.io/mehulboricha/ha-2025-11-lts:YYYYMMDD` tag alongside `:latest` so you can pin or roll back anytime.
+- **Single `:latest` Image:** GHCR retains only the latest verified `:latest` build (`ghcr.io/mehulboricha/ha-2025-11-lts:latest`).
