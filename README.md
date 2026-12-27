@@ -2,7 +2,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![CI](https://github.com/mehulboricha/ha-2025-11-lts/actions/workflows/ci.yml/badge.svg)](https://github.com/mehulboricha/ha-2025-11-lts/actions/workflows/ci.yml)
-[![GHCR](https://img.shields.io/static/v1?label=GHCR&message=ha-2025-11-lts%3Alatest&color=2496ED&logo=docker&logoColor=white)](https://github.com/mehulboricha/ha-2025-11-lts/pkgs/container/ha-2025-11-lts)
+[![GHCR](https://img.shields.io/static/v1?label=GHCR&message=ha-2025-11-lts:latest&color=2496ED)](https://github.com/mehulboricha/ha-2025-11-lts/pkgs/container/ha-2025-11-lts)
 [![Target](https://img.shields.io/static/v1?label=Target&message=HA%202025.11.3%20%C2%B7%20armv7l%20%2F%20amd64%20%C2%B7%20Alpine%203.22&color=41BDF5)](https://github.com/home-assistant/core/releases/tag/2025.11.3)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
