@@ -11,7 +11,9 @@ Home Assistant `2025.12` dropped 32-bit ARM (`armv7l`) support, making `2025.11.
 - **`orjson` → `meteorjson` 3.13.0** drop-in replacement
 - **Backported Home Assistant Core CVE fixes** (using AST/anchored Python patching with `py_compile` verification and automatic rollback)
 - **Upgraded `async-upnp-client` (`0.49.2`)** for SSDP & UPnP SSRF protection
-- **Offline-resilient, fail-open** `s6-overlay` boot hook or pre-baked multi-stage `Dockerfile`
+- **Upgraded `aiohttp` (`3.13.4`)** (`cp313-musllinux_1_2_armv7l`)
+- **Backported LG webOS TV (`2026.12.3`) + `aiowebostv==2.0.3`** for modern LG TV pairing
+- **Offline-resilient, fail-open** `s6-overlay` boot hook or pre-baked multi-arch GHCR image (`ghcr.io/mehulboricha/ha-2025-11-lts:2025.11.3`)
 
 ---
 
@@ -65,9 +67,25 @@ chmod +x apply-patches.sh
 docker compose up -d
 ```
 
-### Mode B — Optional Pre-Baked `Dockerfile` / GHCR Mirror
+### Mode B — Pre-Baked GHCR Image / `Dockerfile` (Zero Boot-Time Patching)
 
-Pull the pre-baked hardened image published by GitHub Actions (independent of upstream GHCR tag retention):
+Pull and run the pre-baked hardened multi-arch image (`linux/arm/v7`, `linux/amd64`) published by GitHub Actions (independent of upstream GHCR tag retention):
+
+```yaml
+services:
+  homeassistant:
+    container_name: homeassistant
+    image: ghcr.io/mehulboricha/ha-2025-11-lts:2025.11.3
+    restart: unless-stopped
+    privileged: true
+    network_mode: host
+    volumes:
+      - ./config:/config
+      - /etc/localtime:/etc/localtime:ro
+      - /run/dbus:/run/dbus:ro
+```
+
+Or pull/build it manually:
 
 ```sh
 docker pull ghcr.io/mehulboricha/ha-2025-11-lts:2025.11.3
@@ -117,7 +135,8 @@ This executes live PoC tests against the patched runtime:
 3. `CVE-2026-64825`: Crafted `backup.json` `name` traversal rejected with `InvalidBackupFilename`
 4. `CVE-2026-91129`: Local `aiohttp` redirect server test confirming loopback redirects raise `SSRFRedirectError` while direct local & relative redirects succeed
 5. `CVE-2026-91131` & `CVE-2026-75515`: `is_valid_location()` rejects `localhost`, `*.localhost`, decimal/loopback/metadata IPs while allowing LAN IPv4/IPv6 URLs
-6. OpenSSL version, CA certificate bundle loading, and `pip check`
+6. OpenSSL version, CA certificate bundle loading, `aiohttp >= 3.13.4`, and `pip check`
+7. LG webOS TV (`2026.12.3`) backport and `aiowebostv >= 2.0.3`
 
 ---
 
@@ -139,15 +158,19 @@ Plan your migration to 64-bit hardware (`linux/arm64` or `linux/amd64`) before M
 
 ---
 
-## Migrating from `ha-2025-11-orjson-patch`
+## Migrating from `ha-2025-11-orjson-patch` & `ha-2025-11-webostv-fix`
 
-1. Replace the old volume mount in `docker-compose.yml`:
-   ```diff
-   - - ./99-patch-orjson:/etc/cont-init.d/99-patch-orjson:ro
-   + - ./apply-patches.sh:/etc/cont-init.d/99-ha-lts-patch:ro
-   + - ./patches:/opt/ha-lts/patches:ro
-   ```
-2. Existing wheels in `/config/.orjson-patch-wheels` are automatically detected and reused by `02-orjson-meteorjson.sh` (you can optionally remove `/config/.orjson-patch-wheels` after your first boot).
+1. **If switching to the pre-baked GHCR image (Mode B):**
+   - Set `image: ghcr.io/mehulboricha/ha-2025-11-lts:2025.11.3` in `docker-compose.yml` and remove `./99-patch-orjson:/etc/cont-init.d/99-patch-orjson:ro`.
+   - Optionally remove `/config/custom_components/webostv` (and `/config/.orjson-patch-wheels`), since both are now built into the image.
+2. **If using Mode A (`s6-overlay` runtime auto-patch):**
+   - Replace the old volume mount in `docker-compose.yml`:
+     ```diff
+     - - ./99-patch-orjson:/etc/cont-init.d/99-patch-orjson:ro
+     + - ./apply-patches.sh:/etc/cont-init.d/99-ha-lts-patch:ro
+     + - ./patches:/opt/ha-lts/patches:ro
+     ```
+   - Existing wheels in `/config/.orjson-patch-wheels` are automatically detected and reused by `02-orjson-meteorjson.sh`.
 3. Recreate the container:
    ```sh
    docker compose up -d --force-recreate
