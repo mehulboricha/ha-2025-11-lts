@@ -103,6 +103,15 @@
   5. `CVE-2026-91131` & `CVE-2026-75515` PoC: `is_valid_location()` + `client_factory._ipv6_hosts_match`.
   6. Alpine TLS (`OpenSSL 3.5.10+`), CA certs, `aiohttp >= 3.13.4`, and `pip check`.
   7. `aiowebostv >= 2.0.3` and all `homeassistant.components.webostv` modules import cleanly.
+  8. `urllib3 >= 2.8.0`, `anyio >= 4.14.2`, `werkzeug >= 3.1.9`, and `authlib >= 1.9.1`.
+- **Mandatory Live Home Assistant Boot Smoke Test:** Before pushing any code/patch change, always boot a real local Home Assistant container (`s6-overlay` `/init` + fresh `/config` dir), wait for `http://127.0.0.1:18123/` to return HTTP `200`, verify zero `ERROR`/`CRITICAL`/`Traceback` lines in `docker logs`, and clean up:
+  ```sh
+  TMP_CFG=$(mktemp -d /tmp/ha-smoke-cfg.XXXXXX)
+  docker run -d --name ha-smoke -p 18123:8123 -v "${TMP_CFG}:/config" ha-2025-11-lts:test
+  for i in $(seq 1 30); do curl -fsS http://127.0.0.1:18123/ >/dev/null 2>&1 && echo "OK" && break; sleep 2; done
+  docker logs ha-smoke 2>&1 | grep -E "ERROR|CRITICAL|Traceback" || true
+  docker rm -f ha-smoke && rm -rf "${TMP_CFG}"
+  ```
 - **GitHub Actions (`.github/workflows/ci.yml`):**
   - Runs on `push` to `main`, `pull_request`, weekly `schedule` (`0 3 * * 0` UTC), and `workflow_dispatch`.
   - `verify-amd64`: native build + `/opt/ha-lts/verify.py --allow-non-armv7` + informational `trivy` & `pip-audit` scans.
