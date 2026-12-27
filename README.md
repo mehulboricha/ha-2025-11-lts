@@ -38,7 +38,44 @@ Home Assistant `2025.12` dropped 32-bit ARM (`armv7l`) support, making `2025.11.
 
 Both deployment modes execute the exact same [`apply-patches.sh`](apply-patches.sh) orchestrator and [`patches/`](patches/) modules:
 
-### Mode A — Drop-in `s6-overlay` Runtime Auto-Patch (Primary)
+### Option 1 — Pre-Baked GHCR Image (Recommended / Easiest)
+
+Pull and run the pre-baked hardened multi-arch image (`linux/arm/v7`, `linux/amd64`) published by GitHub Actions — zero boot-time patching and independent of upstream GHCR tag retention:
+
+```yaml
+services:
+  homeassistant:
+    container_name: homeassistant
+    image: ghcr.io/mehulboricha/ha-2025-11-lts:2025.11.3
+    restart: unless-stopped
+    privileged: true
+    network_mode: host
+    volumes:
+      - ./config:/config
+      - /etc/localtime:/etc/localtime:ro
+      - /run/dbus:/run/dbus:ro
+```
+
+```sh
+docker compose pull && docker compose up -d
+```
+
+<details>
+<summary>Or build the image yourself from Dockerfile</summary>
+
+```sh
+docker buildx build --platform linux/arm/v7 --load -t ha-2025-11-lts:2025.11.3 .
+```
+
+To build without the `aiohttp==3.13.4` bump:
+
+```sh
+docker buildx build --platform linux/arm/v7 --build-arg HA_LTS_UPGRADE_AIOHTTP=0 --load -t ha-2025-11-lts:2025.11.3 .
+```
+
+</details>
+
+### Option 2 — Drop-in `s6-overlay` Runtime Auto-Patch (Stock Image)
 
 Mount `apply-patches.sh` and `patches/` into the stock `ghcr.io/home-assistant/home-assistant:2025.11.3` container. `s6-overlay` runs `/etc/cont-init.d/99-ha-lts-patch` before Home Assistant Core starts. Subsequent container restarts complete in **< 1 second** via idempotency checks, and downloaded wheels are cached in `/config/.ha-lts-cache` for offline container recreates.
 
@@ -65,42 +102,6 @@ Ensure `apply-patches.sh` is executable before starting:
 ```sh
 chmod +x apply-patches.sh
 docker compose up -d
-```
-
-### Mode B — Pre-Baked GHCR Image / `Dockerfile` (Zero Boot-Time Patching)
-
-Pull and run the pre-baked hardened multi-arch image (`linux/arm/v7`, `linux/amd64`) published by GitHub Actions (independent of upstream GHCR tag retention):
-
-```yaml
-services:
-  homeassistant:
-    container_name: homeassistant
-    image: ghcr.io/mehulboricha/ha-2025-11-lts:2025.11.3
-    restart: unless-stopped
-    privileged: true
-    network_mode: host
-    volumes:
-      - ./config:/config
-      - /etc/localtime:/etc/localtime:ro
-      - /run/dbus:/run/dbus:ro
-```
-
-Or pull/build it manually:
-
-```sh
-docker pull ghcr.io/mehulboricha/ha-2025-11-lts:2025.11.3
-```
-
-Or build it yourself (e.g., on a fast Mac/x86 host using `buildx` for `linux/arm/v7`, then `docker save` / push to your Raspberry Pi):
-
-```sh
-docker buildx build --platform linux/arm/v7 --load -t ha-2025-11-lts:2025.11.3 .
-```
-
-To build without the `aiohttp==3.13.4` bump:
-
-```sh
-docker buildx build --platform linux/arm/v7 --build-arg HA_LTS_UPGRADE_AIOHTTP=0 --load -t ha-2025-11-lts:2025.11.3 .
 ```
 
 ---
