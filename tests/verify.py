@@ -338,6 +338,28 @@ def test_alpine_tls_and_pip() -> None:
     )
 
 
+def test_webostv_fix() -> None:
+    """7. Verify aiowebostv >= 2.0.3 and backported webostv integration."""
+    import importlib
+    import importlib.metadata as m
+
+    ver = tuple(int(x) for x in m.version("aiowebostv").split(".")[:3])
+    assert ver >= (2, 0, 3), f"Expected aiowebostv >= 2.0.3, got {m.version('aiowebostv')}"
+
+    for mod_name in (
+        "homeassistant.components.webostv",
+        "homeassistant.components.webostv.config_flow",
+        "homeassistant.components.webostv.media_player",
+        "homeassistant.components.webostv.notify",
+        "homeassistant.components.webostv.triggers.turn_on",
+    ):
+        importlib.import_module(mod_name)
+
+    print(
+        f"[PASS] LG webOS TV 2026.12.3 backport & aiowebostv {m.version('aiowebostv')} OK"
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Verify ha-2025-11-lts patches.")
     parser.add_argument(
@@ -354,6 +376,7 @@ def main() -> int:
     test_cve_2026_91129_redirect_ssrf()
     test_cve_2026_91131_and_75515_ssdp()
     test_alpine_tls_and_pip()
+    test_webostv_fix()
     print("== ALL VERIFICATION CHECKS PASSED ==")
     return 0
 

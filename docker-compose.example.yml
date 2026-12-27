@@ -12,6 +12,7 @@ services:
       # - HA_LTS_SKIP_ORJSON=0
       # - HA_LTS_SKIP_CORE_CVES=0
       # - HA_LTS_UPGRADE_AIOHTTP=1
+      # - HA_LTS_SKIP_WEBOSTV=0
       # - HA_LTS_DRY_RUN=0
       # - HA_LTS_FAIL_OPEN=1
       # - HA_LTS_APK_MAX_AGE_DAYS=7

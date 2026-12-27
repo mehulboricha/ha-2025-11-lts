@@ -4,7 +4,7 @@
 [![CI](https://github.com/mehulboricha/ha-2025-11-lts/actions/workflows/ci.yml/badge.svg)](https://github.com/mehulboricha/ha-2025-11-lts/actions/workflows/ci.yml)
 [![Target](https://img.shields.io/badge/Target-HA%202025.11.3%20%C2%B7%20armv7l%20%C2%B7%20Alpine%203.22-41BDF5)](https://github.com/home-assistant/core/releases/tag/2025.11.3)
 
-Unified, modular Long-Term Support (LTS) security & OS hardening patchset for **`ghcr.io/home-assistant/home-assistant:2025.11.3`** (`linux/arm/v7`, Raspberry Pi 2 / 3), consolidating and superseding [`ha-2025-11-orjson-patch`](https://github.com/mehulboricha/ha-2025-11-orjson-patch).
+Unified, modular Long-Term Support (LTS) security, OS hardening, and integration compatibility patchset for **`ghcr.io/home-assistant/home-assistant:2025.11.3`** (`linux/arm/v7`, Raspberry Pi 2 / 3), consolidating and superseding [`ha-2025-11-orjson-patch`](https://github.com/mehulboricha/ha-2025-11-orjson-patch) and [`ha-2025-11-webostv-fix`](https://github.com/mehulboricha/ha-2025-11-webostv-fix).
 
 Home Assistant `2025.12` dropped 32-bit ARM (`armv7l`) support, making `2025.11.3` the final official 32-bit container release. `ha-2025-11-lts` keeps `2025.11.3` hardened with:
 - **Alpine 3.22.x** security updates (OpenSSL, `musl`, `ca-certificates`)
@@ -26,6 +26,7 @@ Home Assistant `2025.12` dropped 32-bit ARM (`armv7l`) support, making `2025.11.
 | `CVE-2026-91129` | `homeassistant/helpers/aiohttp_client.py` (`_ssrf_redirect_middleware`) | HA Core PR `#162941` (`0f3c7ca2`, `815c708d`) | [`05-cve-2026-91129-redirect-ssrf.py`](patches/05-cve-2026-91129-redirect-ssrf.py) | Enabled |
 | `CVE-2026-91131`, `CVE-2026-75515` | `async-upnp-client` (`0.49.2`: `is_valid_location` + UPnP service URL validation) | `async-upnp-client >= 0.48.1` | [`06-cve-2026-91131-ssdp-ssrf.sh`](patches/06-cve-2026-91131-ssdp-ssrf.sh) | Enabled |
 | `aiohttp` <= `3.13.3` | `aiohttp==3.13.4` (`cp313-musllinux_1_2_armv7l`) | `aiohttp >= 3.13.4` | [`07-aiohttp-optional.sh`](patches/07-aiohttp-optional.sh) | Enabled (`HA_LTS_UPGRADE_AIOHTTP=1`) |
+| LG webOS TV pairing (`403`/`401` / WSS 3001) | `homeassistant/components/webostv` + `aiowebostv==2.0.3` | HA `2026.12.3` | [`08-webostv-fix.sh`](patches/08-webostv-fix.sh) | Enabled |
 
 > **Note on `07-aiohttp-optional.sh`:** Home Assistant `2025.11.3` pins `aiohttp==3.13.2` in its package metadata. Upgrading to `3.13.4` is runtime-compatible with `yarl`/`multidict`/`propcache`/`frozenlist`/`aiohttp-fast-zlib`, though `pip check` will note the `homeassistant` metadata pin (`==3.13.2`). Enabled by default; set `HA_LTS_UPGRADE_AIOHTTP=0` to keep stock `3.13.2`. Always keep Home Assistant behind network isolation (Tailscale, WireGuard, or Cloudflare Access) as your primary boundary.
 
@@ -94,6 +95,7 @@ docker buildx build --platform linux/arm/v7 --build-arg HA_LTS_UPGRADE_AIOHTTP=0
 | `HA_LTS_SKIP_ORJSON` | `0` | Set to `1` to skip `02-orjson-meteorjson.sh`. |
 | `HA_LTS_SKIP_CORE_CVES` | `0` | Set to `1` to skip Core CVE patches (`03`–`06`). |
 | `HA_LTS_UPGRADE_AIOHTTP` | `1` | Set to `0` to skip `07-aiohttp-optional.sh` (`aiohttp==3.13.4`). |
+| `HA_LTS_SKIP_WEBOSTV` | `0` | Set to `1` to skip `08-webostv-fix.sh` (`webostv` 2026.12.3 backport). |
 | `HA_LTS_APK_MAX_AGE_DAYS` | `7` | Days before `01-alpine-os.sh` re-runs `apk upgrade` on container restart. |
 | `HA_LTS_CACHE_DIR` | `/config/.ha-lts-cache` | Persistent wheel cache directory. |
 | `HA_LTS_DRY_RUN` | `0` | Set to `1` to preview actions without modifying files. |
@@ -153,9 +155,10 @@ Plan your migration to 64-bit hardware (`linux/arm64` or `linux/amd64`) before M
 
 ---
 
-## Related Fixes for 2025.11
+## Superseded Repositories
 
-- [`mehulboricha/ha-2025-11-webostv-fix`](https://github.com/mehulboricha/ha-2025-11-webostv-fix) — HACS custom integration fix for LG webOS TV on Home Assistant 2025.11.
+- [`mehulboricha/ha-2025-11-orjson-patch`](https://github.com/mehulboricha/ha-2025-11-orjson-patch) — Consolidated into `02-orjson-meteorjson.sh`.
+- [`mehulboricha/ha-2025-11-webostv-fix`](https://github.com/mehulboricha/ha-2025-11-webostv-fix) — Consolidated into `08-webostv-fix.sh`.
 
 ---
 

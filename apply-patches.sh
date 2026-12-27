@@ -20,6 +20,7 @@ HA_LTS_SKIP_ALPINE="${HA_LTS_SKIP_ALPINE:-0}"
 HA_LTS_SKIP_ORJSON="${HA_LTS_SKIP_ORJSON:-0}"
 HA_LTS_SKIP_CORE_CVES="${HA_LTS_SKIP_CORE_CVES:-0}"
 HA_LTS_UPGRADE_AIOHTTP="${HA_LTS_UPGRADE_AIOHTTP:-1}"
+HA_LTS_SKIP_WEBOSTV="${HA_LTS_SKIP_WEBOSTV:-0}"
 HA_LTS_DRY_RUN="${HA_LTS_DRY_RUN:-0}"
 HA_LTS_FAIL_OPEN="${HA_LTS_FAIL_OPEN:-1}"
 
@@ -72,6 +73,7 @@ patch_cves() {
         05-cve-2026-91129*)         echo "CVE-2026-91129" ;;
         06-cve-2026-91131*)         echo "CVE-2026-91131, 75515" ;;
         07-aiohttp-optional*)       echo "aiohttp 3.13.4 (opt-in)" ;;
+        08-webostv-fix*)            echo "LG webOS TV 2026.12.3 fix" ;;
         *)                          echo "-" ;;
     esac
 }
@@ -86,6 +88,8 @@ should_skip_patch() {
             [ "${HA_LTS_SKIP_CORE_CVES}" = "1" ] && return 0 ;;
         07-aiohttp-optional*)
             [ "${HA_LTS_UPGRADE_AIOHTTP}" != "1" ] && return 0 ;;
+        08-webostv-fix*)
+            [ "${HA_LTS_SKIP_WEBOSTV}" = "1" ] && return 0 ;;
     esac
     return 1
 }

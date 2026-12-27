@@ -1,0 +1,20 @@
+{
+  "domain": "webostv",
+  "name": "LG webOS TV",
+  "categories": ["media_entertainment.tv_streaming"],
+  "codeowners": ["@mehulboricha"],
+  "config_flow": true,
+  "dependencies": ["ssdp"],
+  "documentation": "https://github.com/mehulboricha/ha-2025-11-webostv-fix",
+  "integration_type": "device",
+  "iot_class": "local_push",
+  "issue_tracker": "https://github.com/mehulboricha/ha-2025-11-webostv-fix/issues",
+  "loggers": ["aiowebostv"],
+  "requirements": ["aiowebostv==2.0.3"],
+  "ssdp": [
+    {
+      "st": "urn:lge-com:service:webos-second-screen:1"
+    }
+  ],
+  "version": "1.0.1"
+}

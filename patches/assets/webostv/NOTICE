@@ -1,0 +1,14 @@
+Home Assistant webostv backport for 2025.11.3
+Copyright 2026 mehulboricha
+
+This product includes software developed by the Home Assistant project
+(https://www.home-assistant.io/) and the aiowebostv maintainers.
+
+Portions of custom_components/webostv/ are derived from home-assistant/core
+(tag 2026.12.3, path homeassistant/components/webostv/), originally authored
+and maintained by @thecode and Home Assistant Core contributors, licensed
+under the Apache License, Version 2.0.
+
+Upstream repositories:
+- https://github.com/home-assistant/core
+- https://github.com/home-assistant-libs/aiowebostv
