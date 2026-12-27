@@ -124,9 +124,13 @@ docker compose up -d
 
 ## Verification
 
-Run the functional & exploit-regression test suite ([`tests/verify.py`](tests/verify.py)) inside your running container:
+Run the functional & exploit-regression test suite ([`tests/verify.py`](tests/verify.py)) inside your running container (baked into `/opt/ha-lts/verify.py` in the GHCR image, or piped from local):
 
 ```sh
+# Pre-baked GHCR image (works offline):
+docker exec homeassistant /usr/local/bin/python3 /opt/ha-lts/verify.py
+
+# Or from a local repo clone (Mode A):
 docker exec -i homeassistant /usr/local/bin/python3 - < tests/verify.py
 ```
 
@@ -146,7 +150,7 @@ This executes live PoC tests against the patched runtime:
 - **Minified Frontend XSS (`CVE-2026-91130`, `CVE-2026-33044`, `CVE-2026-33045`):** The bundled Home Assistant Frontend (`home-assistant-frontend`) is pre-compiled/minified JS and is not patched here.
 - **Companion App CVEs:** Keep the iOS and Android Home Assistant Companion Apps updated from their official app stores.
 - **UI Security Banner / Nabu Casa:** Home Assistant's UI warning and Nabu Casa remote access checks evaluate the Core version string (`2025.11.3`).
-- **Network Exposure:** Do **not** expose Home Assistant `2025.11.3` directly to the public internet. Keep access behind **LAN / Tailscale / WireGuard**, or an authenticating edge such as **Cloudflare Access / mTLS**.
+- **Network Exposure:** Do **not** expose Home Assistant `2025.11.3` directly to the public internet. See the **[Defense-in-Depth Hardening Guide](docs/HARDENING.md)** for Tailscale/WireGuard, Cloudflare Tunnel + mTLS, `configuration.yaml`, and reverse proxy configs.
 
 ---
 

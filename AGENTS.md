@@ -100,9 +100,11 @@
   6. Alpine TLS (`OpenSSL 3.5.10+`), CA certs, `aiohttp >= 3.13.4`, and `pip check`.
   7. `aiowebostv >= 2.0.3` and all `homeassistant.components.webostv` modules import cleanly.
 - **GitHub Actions (`.github/workflows/ci.yml`):**
-  - `verify-amd64`: native build + `verify.py --allow-non-armv7`
-  - `verify-armv7`: QEMU `linux/arm/v7` build + full `verify.py`
-  - `publish-ghcr`: on `push` to `main` or `workflow_dispatch`, builds & pushes `linux/arm/v7,linux/amd64` to `ghcr.io/mehulboricha/ha-2025-11-lts:2025.11.3` and `:latest`.
+  - Runs on `push` to `main`, `pull_request`, weekly `schedule` (`0 3 * * 0` UTC), and `workflow_dispatch`.
+  - `verify-amd64`: native build + `/opt/ha-lts/verify.py --allow-non-armv7` + informational `trivy` & `pip-audit` scans.
+  - `verify-armv7`: QEMU `linux/arm/v7` build + full `/opt/ha-lts/verify.py`.
+  - `publish-ghcr`: on non-PR runs, builds & pushes `linux/arm/v7,linux/amd64` to `ghcr.io/mehulboricha/ha-2025-11-lts:2025.11.3`, `:2025.11.3-YYYYMMDD`, and `:latest`.
+- **Additional Docs:** `docs/HARDENING.md` (Tailscale/WireGuard, Cloudflare mTLS, `configuration.yaml` `http:`, Caddy/Nginx headers).
 
 ---
 

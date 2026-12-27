@@ -15,4 +15,5 @@ All notable changes to `ha-2025-11-lts` will be documented in this file.
 - `07-aiohttp-optional.sh`: `aiohttp==3.13.4` security bump (enabled by default; `HA_LTS_UPGRADE_AIOHTTP=0` to skip).
 - `08-webostv-fix.sh`: Backports HA `2026.12.3` LG webOS TV (`webostv`) integration + `aiowebostv==2.0.3` (from `ha-2025-11-webostv-fix`).
 - Dual deployment via `s6-overlay` (`apply-patches.sh` mounted at `/etc/cont-init.d/99-ha-lts-patch`) and optional multi-stage `Dockerfile`.
-- Functional & exploit-regression test suite (`tests/verify.py`).
+- Functional & exploit-regression test suite (`tests/verify.py`, also baked into `/opt/ha-lts/verify.py` in the image).
+- Weekly scheduled GHCR rebuilds (`:2025.11.3`, `:2025.11.3-YYYYMMDD`, `:latest`), `trivy` + `pip-audit` CI scans, OCI labels, and [docs/HARDENING.md](docs/HARDENING.md).
