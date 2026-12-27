@@ -3,6 +3,7 @@
 > **Living Document & Consistency Rules:**
 > - Keep this file updated automatically whenever patches, toggles, dependencies, CI workflows, or verification tests change. It serves both as agent orientation and as a complete regeneration blueprint if the repository ever needs to be recreated from scratch.
 > - **Full-Repo Consistency Check:** Whenever renaming options, changing default toggles, or bumping package versions, grep the entire repository (`README.md`, `CHANGELOG.md`, `AGENTS.md`, `docker-compose.example.yml`, `CONTRIBUTING.md`, `docs/`) and update every stale reference before committing.
+> - **Mandatory Pre-Push Docker Test Rule:** Before pushing any code, patch, dependency, or Docker/CI change to `main`, **always build the Docker image locally (`Dockerfile`) and run both `/opt/ha-lts/verify.py --allow-non-armv7` and a live local Home Assistant container instance** (with a temporary `/config` volume), verifying `HTTP 200` on `/` and zero `ERROR`/`CRITICAL`/`Traceback` lines in `docker logs`. Clean up the temporary container, `/config` directory, and test image afterwards.
 
 ---
 
