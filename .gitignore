@@ -1,0 +1,8 @@
+.DS_Store
+.discovery-tmp/
+dist/
+*.bak
+*.pyc
+__pycache__/
+.ha-lts-cache/
+config/

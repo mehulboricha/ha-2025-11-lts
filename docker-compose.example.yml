@@ -1,0 +1,24 @@
+services:
+  homeassistant:
+    container_name: homeassistant
+    image: ghcr.io/home-assistant/home-assistant:2025.11.3
+    restart: unless-stopped
+    privileged: true
+    network_mode: host
+    environment:
+      - TZ=UTC
+      # Optional toggles (defaults shown):
+      # - HA_LTS_SKIP_ALPINE=0
+      # - HA_LTS_SKIP_ORJSON=0
+      # - HA_LTS_SKIP_CORE_CVES=0
+      # - HA_LTS_UPGRADE_AIOHTTP=1
+      # - HA_LTS_DRY_RUN=0
+      # - HA_LTS_FAIL_OPEN=1
+      # - HA_LTS_APK_MAX_AGE_DAYS=7
+      # - HA_LTS_CACHE_DIR=/config/.ha-lts-cache
+    volumes:
+      - ./config:/config
+      - ./apply-patches.sh:/etc/cont-init.d/99-ha-lts-patch:ro
+      - ./patches:/opt/ha-lts/patches:ro
+      - /etc/localtime:/etc/localtime:ro
+      - /run/dbus:/run/dbus:ro
