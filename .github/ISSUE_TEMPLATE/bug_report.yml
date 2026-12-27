@@ -1,0 +1,40 @@
+name: Bug Report
+description: Report a bug, regression, or startup failure in ha-2025-11-lts
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: deployment_mode
+    attributes:
+      label: Deployment Mode
+      options:
+        - Pre-baked GHCR image (ghcr.io/mehulboricha/ha-2025-11-lts:2025.11.3)
+        - Drop-in s6-overlay mount (apply-patches.sh + patches/)
+        - Custom Dockerfile build
+    validations:
+      required: true
+  - type: dropdown
+    id: architecture
+    attributes:
+      label: Host Architecture
+      options:
+        - linux/arm/v7 (Raspberry Pi 2 / 3)
+        - linux/amd64
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Describe the bug
+      description: Clear description of what happened vs. what you expected.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Container Logs & verify.py Output
+      description: Paste relevant `[ha-lts]` boot summary lines or `tests/verify.py` output.
+      render: shell
+    validations:
+      required: false

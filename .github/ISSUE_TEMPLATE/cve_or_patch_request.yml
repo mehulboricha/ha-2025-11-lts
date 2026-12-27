@@ -1,0 +1,26 @@
+name: CVE Backport / Integration Fix Request
+description: Request a new Home Assistant Core CVE backport or 2025.11 compatibility fix
+title: "[Patch Request]: "
+labels: ["enhancement"]
+body:
+  - type: input
+    id: cve_or_component
+    attributes:
+      label: CVE ID(s) or Integration Name
+      placeholder: "e.g. CVE-2026-XXXXX or integration name"
+    validations:
+      required: true
+  - type: input
+    id: upstream_ref
+    attributes:
+      label: Upstream Fix Link (PR / Commit / Release)
+      placeholder: "https://github.com/home-assistant/core/pull/..."
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Why this applies to HA 2025.11.3 (armv7l)
+      description: Any context on affected versions, dependencies, or reproduction steps.
+    validations:
+      required: true
