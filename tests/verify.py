@@ -310,7 +310,7 @@ def test_alpine_tls_and_pip() -> None:
     import aiohttp
 
     ver = tuple(int(x) for x in aiohttp.__version__.split(".")[:3])
-    assert ver >= (3, 13, 4), f"Expected aiohttp >= 3.13.4, got {aiohttp.__version__}"
+    assert ver >= (3, 14, 4), f"Expected aiohttp >= 3.14.4, got {aiohttp.__version__}"
 
     ctx = ssl.create_default_context()
     assert len(ctx.get_ca_certs()) > 0, "No CA certificates loaded"
@@ -328,8 +328,7 @@ def test_alpine_tls_and_pip() -> None:
             for ln in lines
             if not (
                 ln.startswith("homeassistant ")
-                and "requires aiohttp==3.13.2" in ln
-                or "has requirement aiohttp==3.13.2" in ln
+                and ("aiohttp==3.13.2" in ln or "yarl==1.22.0" in ln)
             )
         ]
         assert not unexpected, f"pip check failed:\n{res.stdout}\n{res.stderr}"
@@ -360,6 +359,24 @@ def test_webostv_fix() -> None:
     )
 
 
+def test_core_deps_versions() -> None:
+    """8. Verify pure-Python Core/transport dependency security bumps."""
+    import importlib.metadata as m
+
+    def _ver(pkg: str) -> tuple[int, ...]:
+        return tuple(int(x) for x in m.version(pkg).split(".")[:3])
+
+    assert _ver("urllib3") >= (2, 8, 0), f"urllib3={m.version('urllib3')}"
+    assert _ver("anyio") >= (4, 14, 2), f"anyio={m.version('anyio')}"
+    assert _ver("werkzeug") >= (3, 1, 9), f"werkzeug={m.version('werkzeug')}"
+    assert _ver("authlib") >= (1, 9, 1), f"authlib={m.version('authlib')}"
+    print(
+        "[PASS] Core deps OK: "
+        f"urllib3={m.version('urllib3')}, anyio={m.version('anyio')}, "
+        f"werkzeug={m.version('werkzeug')}, authlib={m.version('authlib')}"
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Verify ha-2025-11-lts patches.")
     parser.add_argument(
@@ -377,6 +394,7 @@ def main() -> int:
     test_cve_2026_91131_and_75515_ssdp()
     test_alpine_tls_and_pip()
     test_webostv_fix()
+    test_core_deps_versions()
     print("== ALL VERIFICATION CHECKS PASSED ==")
     return 0
 

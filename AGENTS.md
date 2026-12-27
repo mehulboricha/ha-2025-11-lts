@@ -34,6 +34,7 @@
 - `HA_LTS_SKIP_CORE_CVES=0|1` (default `0`; gates `03`–`06`)
 - `HA_LTS_UPGRADE_AIOHTTP=0|1` (default `1`)
 - `HA_LTS_SKIP_WEBOSTV=0|1` (default `0`)
+- `HA_LTS_SKIP_CORE_DEPS=0|1` (default `0`)
 - `HA_LTS_APK_MAX_AGE_DAYS=7` (marker stored at `/var/lib/ha-lts/alpine-os.stamp` inside container layer)
 - `HA_LTS_CACHE_DIR=/config/.ha-lts-cache`
 - `HA_LTS_DRY_RUN=0|1` (default `0`)
@@ -73,13 +74,16 @@
    - Fixes `CVE-2026-91131` and `CVE-2026-75515` by upgrading `async-upnp-client` from `0.46.0` to `0.49.2` (pure Python `py3-none-any.whl`, pulls `python-didl-lite~=1.5.0`).
    - Verified zero `pip check` conflicts and clean imports across `ssdp`, `upnp`, `dlna_dmr`, `dlna_dms`, `samsungtv`, `yeelight`.
 
-7. **`patches/07-aiohttp-optional.sh` — `aiohttp==3.13.4` Security Bump**
-   - Enabled by default (`HA_LTS_UPGRADE_AIOHTTP=1`). Installs `aiohttp==3.13.4` (`cp313-cp313-musllinux_1_2_armv7l` available on PyPI; runtime deps `yarl==1.22.0`, `multidict==6.7.0`, `propcache==0.4.1`, `frozenlist==1.8.0` already satisfied in `2025.11.3`).
-   - Note: `homeassistant 2025.11.3` `METADATA` pins `aiohttp==3.13.2`, so `pip check` reports that single expected mismatch (handled in `tests/verify.py`).
+7. **`patches/07-aiohttp-optional.sh` — `aiohttp==3.14.4` Security Bump**
+   - Enabled by default (`HA_LTS_UPGRADE_AIOHTTP=1`). Installs `aiohttp==3.14.4` (`cp313-cp313-musllinux_1_2_armv7l`) and `yarl==1.25.1` (`cp313-cp313-musllinux_1_2_armv7l`), fixing 20+ `PYSEC-2026-*` CVEs.
+   - Note: `homeassistant 2025.11.3` `METADATA` pins `aiohttp==3.13.2` and `yarl==1.22.0`, so `pip check` reports those two expected mismatches (handled in `tests/verify.py`).
 
 8. **`patches/08-webostv-fix.sh` — LG webOS TV (`2026.12.3`) + `aiowebostv==2.0.3`**
    - Installs `aiowebostv==2.0.3` (pure Python) and replaces `homeassistant/components/webostv/` with the `2026.12.3` backport from `patches/assets/webostv/` (originally from `ha-2025-11-webostv-fix`, Apache 2.0, with `2025.11` Core shims documented in `patches/assets/webostv/BACKPORT_NOTES.md`).
    - Compile-checks with `python3 -m compileall -q` and rolls back from `.ha-lts.bak` on failure.
+
+9. **`patches/09-core-deps-security.sh` — Pure-Python Core/Transport Security Bumps**
+   - Upgrades `urllib3==2.8.0`, `anyio==4.14.2`, `werkzeug==3.1.9`, and `authlib==1.9.1` (pure Python `py3-none-any.whl`, zero `pip check` conflicts, cached in `${HA_LTS_CACHE_DIR}/wheels/core-deps`).
 
 ---
 

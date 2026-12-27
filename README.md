@@ -11,7 +11,8 @@ Home Assistant `2025.12` dropped 32-bit ARM (`armv7l`) support, making `2025.11.
 - **`orjson` → `meteorjson` 3.13.0** drop-in replacement
 - **Backported Home Assistant Core CVE fixes** (using AST/anchored Python patching with `py_compile` verification and automatic rollback)
 - **Upgraded `async-upnp-client` (`0.49.2`)** for SSDP & UPnP SSRF protection
-- **Upgraded `aiohttp` (`3.13.4`)** (`cp313-musllinux_1_2_armv7l`)
+- **Upgraded `aiohttp` (`3.14.4`)** (`cp313-musllinux_1_2_armv7l`, fixing 20+ `PYSEC-2026-*` CVEs)
+- **Upgraded Core/transport deps** (`urllib3 2.8.0`, `anyio 4.14.2`, `werkzeug 3.1.9`, `authlib 1.9.1`)
 - **Backported LG webOS TV (`2026.12.3`) + `aiowebostv==2.0.3`** for modern LG TV pairing
 - **Offline-resilient, fail-open** `s6-overlay` boot hook or pre-baked multi-arch GHCR image (`ghcr.io/mehulboricha/ha-2025-11-lts:2025.11.3`)
 
@@ -27,10 +28,11 @@ Home Assistant `2025.12` dropped 32-bit ARM (`armv7l`) support, making `2025.11.
 | `CVE-2026-64825` | `homeassistant/components/backup/` (`InvalidBackupFilename` path traversal guard) | HA Core PR `#172368` (`567fe858`) | [`04-cve-2026-64825-backup-upload.py`](patches/04-cve-2026-64825-backup-upload.py) | Enabled |
 | `CVE-2026-91129` | `homeassistant/helpers/aiohttp_client.py` (`_ssrf_redirect_middleware`) | HA Core PR `#162941` (`0f3c7ca2`, `815c708d`) | [`05-cve-2026-91129-redirect-ssrf.py`](patches/05-cve-2026-91129-redirect-ssrf.py) | Enabled |
 | `CVE-2026-91131`, `CVE-2026-75515` | `async-upnp-client` (`0.49.2`: `is_valid_location` + UPnP service URL validation) | `async-upnp-client >= 0.48.1` | [`06-cve-2026-91131-ssdp-ssrf.sh`](patches/06-cve-2026-91131-ssdp-ssrf.sh) | Enabled |
-| `aiohttp` <= `3.13.3` | `aiohttp==3.13.4` (`cp313-musllinux_1_2_armv7l`) | `aiohttp >= 3.13.4` | [`07-aiohttp-optional.sh`](patches/07-aiohttp-optional.sh) | Enabled (`HA_LTS_UPGRADE_AIOHTTP=1`) |
+| `aiohttp` <= `3.14.3` | `aiohttp==3.14.4` (`cp313-musllinux_1_2_armv7l`) + `yarl==1.25.1` | `aiohttp >= 3.14.4` | [`07-aiohttp-optional.sh`](patches/07-aiohttp-optional.sh) | Enabled (`HA_LTS_UPGRADE_AIOHTTP=1`) |
 | LG webOS TV pairing (`403`/`401` / WSS 3001) | `homeassistant/components/webostv` + `aiowebostv==2.0.3` | HA `2026.12.3` | [`08-webostv-fix.sh`](patches/08-webostv-fix.sh) | Enabled |
+| Core/transport CVEs (`PYSEC-2026-*`) | `urllib3==2.8.0`, `anyio==4.14.2`, `werkzeug==3.1.9`, `authlib==1.9.1` | Latest pure-Python | [`09-core-deps-security.sh`](patches/09-core-deps-security.sh) | Enabled |
 
-> **Note on `07-aiohttp-optional.sh`:** Home Assistant `2025.11.3` pins `aiohttp==3.13.2` in its package metadata. Upgrading to `3.13.4` is runtime-compatible with `yarl`/`multidict`/`propcache`/`frozenlist`/`aiohttp-fast-zlib`, though `pip check` will note the `homeassistant` metadata pin (`==3.13.2`). Enabled by default; set `HA_LTS_UPGRADE_AIOHTTP=0` to keep stock `3.13.2`. Always keep Home Assistant behind network isolation (Tailscale, WireGuard, or Cloudflare Access) as your primary boundary.
+> **Note on `07-aiohttp-optional.sh`:** Home Assistant `2025.11.3` pins `aiohttp==3.13.2` and `yarl==1.22.0` in its package metadata. Upgrading to `3.14.4` (+ `yarl==1.25.1`) is runtime-compatible, though `pip check` will note those two `homeassistant` metadata pins. Enabled by default; set `HA_LTS_UPGRADE_AIOHTTP=0` to keep stock `3.13.2`. Always keep Home Assistant behind network isolation (Tailscale, WireGuard, or Cloudflare Access) as your primary boundary.
 
 ---
 
@@ -113,8 +115,9 @@ docker compose up -d
 | `HA_LTS_SKIP_ALPINE` | `0` | Set to `1` to skip `01-alpine-os.sh`. |
 | `HA_LTS_SKIP_ORJSON` | `0` | Set to `1` to skip `02-orjson-meteorjson.sh`. |
 | `HA_LTS_SKIP_CORE_CVES` | `0` | Set to `1` to skip Core CVE patches (`03`–`06`). |
-| `HA_LTS_UPGRADE_AIOHTTP` | `1` | Set to `0` to skip `07-aiohttp-optional.sh` (`aiohttp==3.13.4`). |
+| `HA_LTS_UPGRADE_AIOHTTP` | `1` | Set to `0` to skip `07-aiohttp-optional.sh` (`aiohttp==3.14.4`). |
 | `HA_LTS_SKIP_WEBOSTV` | `0` | Set to `1` to skip `08-webostv-fix.sh` (`webostv` 2026.12.3 backport). |
+| `HA_LTS_SKIP_CORE_DEPS` | `0` | Set to `1` to skip `09-core-deps-security.sh` (`urllib3`, `anyio`, `werkzeug`, `authlib`). |
 | `HA_LTS_APK_MAX_AGE_DAYS` | `7` | Days before `01-alpine-os.sh` re-runs `apk upgrade` on container restart. |
 | `HA_LTS_CACHE_DIR` | `/config/.ha-lts-cache` | Persistent wheel cache directory. |
 | `HA_LTS_DRY_RUN` | `0` | Set to `1` to preview actions without modifying files. |
@@ -140,8 +143,9 @@ This executes live PoC tests against the patched runtime:
 3. `CVE-2026-64825`: Crafted `backup.json` `name` traversal rejected with `InvalidBackupFilename`
 4. `CVE-2026-91129`: Local `aiohttp` redirect server test confirming loopback redirects raise `SSRFRedirectError` while direct local & relative redirects succeed
 5. `CVE-2026-91131` & `CVE-2026-75515`: `is_valid_location()` rejects `localhost`, `*.localhost`, decimal/loopback/metadata IPs while allowing LAN IPv4/IPv6 URLs
-6. OpenSSL version, CA certificate bundle loading, `aiohttp >= 3.13.4`, and `pip check`
+6. OpenSSL version, CA certificate bundle loading, `aiohttp >= 3.14.4`, and `pip check`
 7. LG webOS TV (`2026.12.3`) backport and `aiowebostv >= 2.0.3`
+8. Core/transport dependency bumps (`urllib3 >= 2.8.0`, `anyio >= 4.14.2`, `werkzeug >= 3.1.9`, `authlib >= 1.9.1`)
 
 ---
 
