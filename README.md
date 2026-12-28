@@ -25,7 +25,7 @@ Home Assistant `2025.12` dropped 32-bit ARM (`armv7l`) support, making `2025.11.
 | CVE ID(s) | Component | Upstream Fix Version | Patch Module | Default Status |
 | :--- | :--- | :--- | :--- | :--- |
 | `CVE-2026-31789` (OpenSSL 32-bit) & OS/CA | Alpine Linux 3.22.x (`openssl`, `musl`, `ca-certificates`) | Alpine `3.22.x` latest | [`01-alpine-os.sh`](patches/01-alpine-os.sh) | Enabled |
-| `CVE-2026-111182`, `CVE-2026-111186`, `CVE-2026-111189`, `CVE-2026-120505`, `CVE-2026-120506` | `orjson` → `meteorjson==3.13.0` + `meteorjson-orjson==0.1.0` | HA `2026.12.2` (PR `#197772`) | [`02-orjson-meteorjson.sh`](patches/02-orjson-meteorjson.sh) | Enabled (`armv7l`) |
+| `CVE-2026-111182`, `CVE-2026-111186`, `CVE-2026-111189`, `CVE-2026-120505`, `CVE-2026-120506` | `orjson` → `meteorjson==3.13.0` + `meteorjson-orjson==0.1.0` | HA `2026.12.2` (PR `#197772`) | [`02-orjson-meteorjson.sh`](patches/02-orjson-meteorjson.sh) | Enabled |
 | `CVE-2026-64824` | `homeassistant/backup_restore.py` (PEP 706 `filter="tar"`) | HA Core PR `#172252` (`1e457600`) | [`03-cve-2026-64824-backup-restore.py`](patches/03-cve-2026-64824-backup-restore.py) | Enabled |
 | `CVE-2026-64825` | `homeassistant/components/backup/` (`InvalidBackupFilename` path traversal guard) | HA Core PR `#172368` (`567fe858`) | [`04-cve-2026-64825-backup-upload.py`](patches/04-cve-2026-64825-backup-upload.py) | Enabled |
 | `CVE-2026-91129` | `homeassistant/helpers/aiohttp_client.py` (`_ssrf_redirect_middleware`) | HA Core PR `#162941` (`0f3c7ca2`, `815c708d`) | [`05-cve-2026-91129-redirect-ssrf.py`](patches/05-cve-2026-91129-redirect-ssrf.py) | Enabled |

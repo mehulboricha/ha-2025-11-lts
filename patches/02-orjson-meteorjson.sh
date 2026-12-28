@@ -1,5 +1,6 @@
 #!/bin/sh
-# 02-orjson-meteorjson.sh — Replace orjson with Trail of Bits meteorjson 3.13.0 on armv7l.
+# 02-orjson-meteorjson.sh — Replace orjson with Trail of Bits meteorjson 3.13.0.
+# Uses pinned SHA-256 wheel on armv7l and PyPI musllinux wheels on x86_64/aarch64.
 # Fixes: CVE-2026-111182, CVE-2026-111186, CVE-2026-111189, CVE-2026-120505, CVE-2026-120506.
 # Exit codes: 0=APPLIED, 10=ALREADY_PATCHED, 11=SKIPPED, 12=OFFLINE_DEFERRED, 1=FAILED
 
@@ -42,21 +43,30 @@ download_file() {
     fi
 }
 
+install_wheels() {
+    if [ -x "${UV_BIN}" ]; then
+        if "${UV_BIN}" pip install --system --no-deps --no-index "$@"; then
+            return 0
+        fi
+    fi
+    if [ -x "${PIP_BIN}" ]; then
+        if "${PIP_BIN}" install --no-deps --no-index --no-cache-dir "$@"; then
+            return 0
+        fi
+    fi
+    return 1
+}
+
 # 1. Fast idempotent check
 if "${PYTHON_BIN}" -c 'import orjson, meteorjson; assert orjson is meteorjson' >/dev/null 2>&1; then
     log "Already patched (orjson -> meteorjson ${METEORJSON_VERSION})."
     exit 10
 fi
 
-# 2. Target architecture check
 arch="$(uname -m 2>/dev/null || echo unknown)"
-if [ "${arch}" != "armv7l" ]; then
-    log "WARNING: Expected armv7l architecture, detected '${arch}'; skipping armv7l wheel."
-    exit 11
-fi
 
 if [ "${HA_LTS_DRY_RUN:-0}" = "1" ]; then
-    log "DRY RUN: would install ${METEORJSON_WHEEL} and ${METEORJSON_ORJSON_WHEEL}"
+    log "DRY RUN: would install meteorjson==${METEORJSON_VERSION} and meteorjson-orjson==${METEORJSON_ORJSON_VERSION} (${arch})"
     exit 11
 fi
 
@@ -67,7 +77,7 @@ if [ -z "${TMP_DIR}" ] || [ ! -d "${TMP_DIR}" ]; then
 fi
 trap 'rm -rf "${TMP_DIR}"' EXIT INT TERM
 
-resolve_wheel() {
+resolve_armv7l_wheel() {
     wheel_name="$1"
     expected_sha="$2"
 
@@ -107,24 +117,46 @@ resolve_wheel() {
     return 0
 }
 
-METEORJSON_WHL_PATH="$(resolve_wheel "${METEORJSON_WHEEL}" "${METEORJSON_SHA256}")"
-rc=$?
-[ "${rc}" -ne 0 ] && exit "${rc}"
+if [ "${arch}" = "armv7l" ]; then
+    METEORJSON_WHL_PATH="$(resolve_armv7l_wheel "${METEORJSON_WHEEL}" "${METEORJSON_SHA256}")"
+    rc=$?
+    [ "${rc}" -ne 0 ] && exit "${rc}"
 
-COMPAT_WHL_PATH="$(resolve_wheel "${METEORJSON_ORJSON_WHEEL}" "${METEORJSON_ORJSON_SHA256}")"
-rc=$?
-[ "${rc}" -ne 0 ] && exit "${rc}"
+    COMPAT_WHL_PATH="$(resolve_armv7l_wheel "${METEORJSON_ORJSON_WHEEL}" "${METEORJSON_ORJSON_SHA256}")"
+    rc=$?
+    [ "${rc}" -ne 0 ] && exit "${rc}"
 
-log "Installing ${METEORJSON_WHEEL} and ${METEORJSON_ORJSON_WHEEL}..."
-if [ -x "${UV_BIN}" ]; then
-    if ! "${UV_BIN}" pip install --system --no-deps --no-index "${METEORJSON_WHL_PATH}" "${COMPAT_WHL_PATH}"; then
-        "${PIP_BIN}" install --no-deps --no-index --no-cache-dir "${METEORJSON_WHL_PATH}" "${COMPAT_WHL_PATH}" || exit 1
-    fi
-elif [ -x "${PIP_BIN}" ]; then
-    "${PIP_BIN}" install --no-deps --no-index --no-cache-dir "${METEORJSON_WHL_PATH}" "${COMPAT_WHL_PATH}" || exit 1
+    log "Installing ${METEORJSON_WHEEL} and ${METEORJSON_ORJSON_WHEEL}..."
+    install_wheels "${METEORJSON_WHL_PATH}" "${COMPAT_WHL_PATH}" || exit 1
 else
-    log "ERROR: Neither uv nor pip found."
-    exit 1
+    # x86_64 / aarch64: use PyPI musllinux wheels (cache-first, offline-resilient)
+    cached_m=$(ls "${WHEEL_DIR}"/meteorjson-"${METEORJSON_VERSION}"-*.whl 2>/dev/null | head -n 1 || true)
+    cached_c="${WHEEL_DIR}/${METEORJSON_ORJSON_WHEEL}"
+    if [ -n "${cached_m}" ] && [ -f "${cached_m}" ] && [ -f "${cached_c}" ] && verify_sha256 "${METEORJSON_ORJSON_SHA256}" "${cached_c}"; then
+        log "Installing meteorjson==${METEORJSON_VERSION} (${arch}) from local cache..."
+        install_wheels "${cached_m}" "${cached_c}" || exit 1
+    else
+        log "Downloading meteorjson==${METEORJSON_VERSION} and meteorjson-orjson==${METEORJSON_ORJSON_VERSION} (${arch})..."
+        if ! "${PIP_BIN}" download --no-deps --dest "${TMP_DIR}" \
+            "meteorjson==${METEORJSON_VERSION}" "meteorjson-orjson==${METEORJSON_ORJSON_VERSION}" >/dev/null 2>&1; then
+            log "WARNING: Failed to download meteorjson==${METEORJSON_VERSION} (offline?); deferring."
+            exit 12
+        fi
+        dl_m=$(ls "${TMP_DIR}"/meteorjson-"${METEORJSON_VERSION}"-*.whl 2>/dev/null | head -n 1 || true)
+        dl_c="${TMP_DIR}/${METEORJSON_ORJSON_WHEEL}"
+        if [ -z "${dl_m}" ] || [ ! -f "${dl_m}" ] || [ ! -f "${dl_c}" ]; then
+            log "ERROR: Downloaded meteorjson wheels not found."
+            exit 1
+        fi
+        if ! verify_sha256 "${METEORJSON_ORJSON_SHA256}" "${dl_c}"; then
+            log "ERROR: SHA-256 verification failed for ${METEORJSON_ORJSON_WHEEL}."
+            exit 1
+        fi
+        if mkdir -p "${WHEEL_DIR}" 2>/dev/null && [ -w "${WHEEL_DIR}" ]; then
+            cp "${dl_m}" "${dl_c}" "${WHEEL_DIR}/" 2>/dev/null || true
+        fi
+        install_wheels "${dl_m}" "${dl_c}" || exit 1
+    fi
 fi
 
 if ! "${PYTHON_BIN}" -c 'import orjson, meteorjson; assert orjson is meteorjson; assert orjson.loads(orjson.dumps({"ok": True})) == {"ok": True}' >/dev/null 2>&1; then
@@ -132,5 +164,5 @@ if ! "${PYTHON_BIN}" -c 'import orjson, meteorjson; assert orjson is meteorjson;
     exit 1
 fi
 
-log "Patched orjson -> meteorjson ${METEORJSON_VERSION}."
+log "Patched orjson -> meteorjson ${METEORJSON_VERSION} (${arch})."
 exit 0

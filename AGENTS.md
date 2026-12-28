@@ -3,7 +3,7 @@
 > **Living Document & Consistency Rules:**
 > - Keep this file updated automatically whenever patches, toggles, dependencies, CI workflows, or verification tests change. It serves both as agent orientation and as a complete regeneration blueprint if the repository ever needs to be recreated from scratch.
 > - **Full-Repo Consistency Check:** Whenever renaming options, changing default toggles, or bumping package versions, grep the entire repository (`README.md`, `CHANGELOG.md`, `AGENTS.md`, `docker-compose.example.yml`, `CONTRIBUTING.md`, `docs/`) and update every stale reference before committing.
-> - **Mandatory Pre-Push Docker Test Rule:** Before pushing any code, patch, dependency, or Docker/CI change to `main`, **always build the Docker image locally (`Dockerfile`) and run both `/opt/ha-lts/verify.py --allow-non-armv7` and a live local Home Assistant container instance** (with a temporary `/config` volume), verifying `HTTP 200` on `/` and zero `ERROR`/`CRITICAL`/`Traceback` lines in `docker logs`. Clean up the temporary container, `/config` directory, and test image afterwards.
+> - **Mandatory Pre-Push Docker Test Rule:** Before pushing any code, patch, dependency, or Docker/CI change to `main`, **always build the Docker image locally (`Dockerfile`) and run both `/opt/ha-lts/verify.py` and a live local Home Assistant container instance** (with a temporary `/config` volume), verifying `HTTP 200` on `/` and zero `ERROR`/`CRITICAL`/`Traceback` lines in `docker logs`. Clean up the temporary container, `/config` directory, and test image afterwards.
 
 ---
 
@@ -58,7 +58,7 @@
      - `meteorjson-3.13.0-cp313-cp313-musllinux_1_2_armv7l.whl`: `6246f2f5ef19e656a45e0925a40bdc810dce743c50657cf163b21a00f6a5e3a0`
      - `meteorjson_orjson-0.1.0-py3-none-any.whl`: `a6fb3a285d6a8388b5aaf9de3ff721acedcb3b195a98c9767f4ede9998e6db40`
    - Checks both `${HA_LTS_CACHE_DIR}/wheels` and legacy `/config/.orjson-patch-wheels`.
-   - Installs `--no-deps --no-index` via `uv` (or `pip`), preserving `orjson-3.11.3.dist-info`. Skips cleanly (`11`) on non-`armv7l`.
+   - Installs `--no-deps --no-index` via `uv` (or `pip`), preserving `orjson-3.11.3.dist-info`. On `x86_64`/`aarch64`, downloads and caches PyPI's `meteorjson==3.13.0` `musllinux` wheels so all architectures are patched.
 
 3. **`patches/03-cve-2026-64824-backup-restore.py` — Backup Restore Symlink RCE**
    - Backports `home-assistant/core` PR `#172252` (`1e457600f1093c15e1325742d03e2b76498c79c1`) into `/usr/src/homeassistant/homeassistant/backup_restore.py`.
@@ -99,7 +99,7 @@
 ## 5. Verification & CI/CD
 
 - **Verification Suite (`tests/verify.py`):** Runs real functional & exploit-regression PoCs:
-  1. `orjson is meteorjson` (`3.13.0`) + XXH3 colliding keys + microsecond padding + deep nesting (`--allow-non-armv7` skips this on `x86_64`/`aarch64`).
+  1. `orjson is meteorjson` (`3.13.0`) + XXH3 colliding keys + microsecond padding + deep nesting (runs on all architectures).
   2. `CVE-2026-64824` PoC: crafted tar symlink (`pwn -> /tmp`) rejected with `tarfile.FilterError`.
   3. `CVE-2026-64825` PoC: crafted `./backup.json` `name` traversal rejected with `InvalidBackupFilename` in both `read_backup()` and `CoreLocalBackupAgent.get_new_backup_path()`.
   4. `CVE-2026-91129` PoC: local `aiohttp.web.TestServer` confirming cross-origin loopback/DNS-rebinding redirects raise `SSRFRedirectError` while direct loopback and relative redirects return `200`.
@@ -117,7 +117,7 @@
   ```
 - **GitHub Actions (`.github/workflows/ci.yml`):**
   - Runs on `push` to `main`, `pull_request`, weekly `schedule` (`0 3 * * 0` UTC), and `workflow_dispatch`.
-  - `verify-amd64`: native build + `/opt/ha-lts/verify.py --allow-non-armv7` + informational `trivy` & `pip-audit` scans.
+  - `verify-amd64`: native build + `/opt/ha-lts/verify.py` + informational `trivy` & `pip-audit` scans.
   - `verify-armv7`: QEMU `linux/arm/v7` build + full `/opt/ha-lts/verify.py`.
   - `publish-ghcr`: on non-PR runs, builds & pushes `linux/arm/v7,linux/amd64` to `ghcr.io/mehulboricha/ha-2025-11-lts:latest` (`provenance: false`, `sbom: false`) and prunes all older GHCR package versions without the `latest` tag **while preserving all untagged child platform manifests referenced by `:latest`**.
   - **GHCR Multi-Arch Pruning Gotcha:** In a multi-arch OCI index on GHCR, only the top-level index carries the `latest` tag; the per-arch child manifests (`linux/arm/v7`, `linux/amd64`) are untagged. Never prune untagged GHCR versions blindly—always resolve `.manifests[].digest` via `docker buildx imagetools inspect --raw ...:latest` first, abort if empty, preserve those child digests, and verify each child digest resolves post-prune.

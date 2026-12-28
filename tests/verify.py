@@ -19,13 +19,8 @@ import tempfile
 from unittest.mock import Mock, patch
 
 
-def test_orjson_meteorjson(allow_non_armv7: bool) -> None:
+def test_orjson_meteorjson() -> None:
     """1. Verify orjson resolves to meteorjson and passes regression checks."""
-    arch = platform.machine()
-    if arch != "armv7l" and allow_non_armv7:
-        print(f"[SKIP] orjson -> meteorjson check skipped on non-armv7l ({arch})")
-        return
-
     import meteorjson
     import orjson
 
@@ -382,12 +377,12 @@ def main() -> int:
     parser.add_argument(
         "--allow-non-armv7",
         action="store_true",
-        help="Skip armv7l-only meteorjson check when running on x86_64/arm64.",
+        help="Deprecated no-op flag (meteorjson is now verified on all architectures).",
     )
-    args = parser.parse_args()
+    parser.parse_args()
 
     print("== ha-2025-11-lts Verification Suite ==")
-    test_orjson_meteorjson(args.allow_non_armv7)
+    test_orjson_meteorjson()
     test_cve_2026_64824_backup_restore()
     test_cve_2026_64825_backup_upload()
     test_cve_2026_91129_redirect_ssrf()

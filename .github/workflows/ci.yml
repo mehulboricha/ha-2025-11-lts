@@ -26,7 +26,7 @@ jobs:
       - name: Run baked-in verification suite
         run: |
           docker run --rm --entrypoint /usr/local/bin/python3 \
-            ha-2025-11-lts:test /opt/ha-lts/verify.py --allow-non-armv7
+            ha-2025-11-lts:test /opt/ha-lts/verify.py
 
       - name: Run Trivy vulnerability scan (informational)
         uses: aquasecurity/trivy-action@v0.36.0

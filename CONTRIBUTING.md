@@ -30,7 +30,7 @@ docker build -t ha-2025-11-lts:test .
 # Run verification suite
 docker run --rm --entrypoint /usr/local/bin/python3 \
   -v "$PWD/tests/verify.py:/tmp/verify.py:ro" \
-  ha-2025-11-lts:test /tmp/verify.py --allow-non-armv7
+  ha-2025-11-lts:test /tmp/verify.py
 
 # Verify idempotency (every applied patch should report ALREADY_PATCHED in ~1s)
 docker run --rm --entrypoint /bin/sh ha-2025-11-lts:test -c "sh /opt/ha-lts/apply-patches.sh"
