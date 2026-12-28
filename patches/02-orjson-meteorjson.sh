@@ -16,6 +16,8 @@ METEORJSON_ORJSON_WHEEL="meteorjson_orjson-${METEORJSON_ORJSON_VERSION}-py3-none
 METEORJSON_SHA256="6246f2f5ef19e656a45e0925a40bdc810dce743c50657cf163b21a00f6a5e3a0"
 METEORJSON_ORJSON_SHA256="a6fb3a285d6a8388b5aaf9de3ff721acedcb3b195a98c9767f4ede9998e6db40"
 
+SCRIPT_DIR=$(CDPATH='' cd -- "$(dirname -- "$0")" 2>/dev/null && pwd)
+BUNDLED_WHEEL_DIR="${SCRIPT_DIR}/assets/wheels"
 ORJSON_PATCH_BASE_URL="${ORJSON_PATCH_BASE_URL:-https://github.com/mehulboricha/ha-2025-11-orjson-patch/releases/download/${WHEEL_RELEASE_TAG}}"
 CACHE_BASE="${HA_LTS_CACHE_DIR:-/config/.ha-lts-cache}"
 WHEEL_DIR="${ORJSON_PATCH_WHEEL_DIR:-${CACHE_BASE}/wheels}"
@@ -81,7 +83,7 @@ resolve_armv7l_wheel() {
     wheel_name="$1"
     expected_sha="$2"
 
-    for dir in "${WHEEL_DIR}" "${LEGACY_WHEEL_DIR}"; do
+    for dir in "${BUNDLED_WHEEL_DIR}" "${WHEEL_DIR}" "${LEGACY_WHEEL_DIR}"; do
         cached_path="${dir}/${wheel_name}"
         if [ -f "${cached_path}" ]; then
             if verify_sha256 "${expected_sha}" "${cached_path}"; then

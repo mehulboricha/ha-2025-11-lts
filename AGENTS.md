@@ -57,7 +57,7 @@
    - Pinned wheels & SHA-256 checksums (hosted at `https://github.com/mehulboricha/ha-2025-11-orjson-patch/releases/download/v1.0.0`):
      - `meteorjson-3.13.0-cp313-cp313-musllinux_1_2_armv7l.whl`: `6246f2f5ef19e656a45e0925a40bdc810dce743c50657cf163b21a00f6a5e3a0`
      - `meteorjson_orjson-0.1.0-py3-none-any.whl`: `a6fb3a285d6a8388b5aaf9de3ff721acedcb3b195a98c9767f4ede9998e6db40`
-   - Checks both `${HA_LTS_CACHE_DIR}/wheels` and legacy `/config/.orjson-patch-wheels`.
+   - Checks bundled `patches/assets/wheels/` first, then `${HA_LTS_CACHE_DIR}/wheels` and legacy `/config/.orjson-patch-wheels`.
    - Installs `--no-deps --no-index` via `uv` (or `pip`), preserving `orjson-3.11.3.dist-info`. On `x86_64`/`aarch64`, downloads and caches PyPI's `meteorjson==3.13.0` `musllinux` wheels so all architectures are patched.
 
 3. **`patches/03-cve-2026-64824-backup-restore.py` — Backup Restore Symlink RCE**
