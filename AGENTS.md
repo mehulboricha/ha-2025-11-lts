@@ -11,7 +11,7 @@
 
 - **Repository:** `https://github.com/mehulboricha/ha-2025-11-lts` (MIT License)
 - **Published Container Image:** `ghcr.io/mehulboricha/ha-2025-11-lts:latest`, multi-arch (`linux/arm/v7`, `linux/amd64`), public GHCR package (older versions pruned after each successful push).
-- **Target Base Image:** `ghcr.io/home-assistant/home-assistant:2025.11.3` (tag `:2025.11` also resolves to `2025.11.3`).
+- **Target Base Image:** `ghcr.io/mehulboricha/ha-2025-11-base:latest` (mirrored from `ghcr.io/home-assistant/home-assistant:2025.11.3` via `.github/workflows/mirror-base.yml` so rebuilds are independent of upstream GHCR retention).
 - **Target Runtime:** `linux/arm/v7` (`armv7l`, Raspberry Pi 2 / 3), Alpine Linux `3.22.x` (`musl`), Python `3.13.9`, `s6-overlay`.
 - **Superseded Repositories (both carry deprecation banners pointing here):**
   - `https://github.com/mehulboricha/ha-2025-11-orjson-patch` (`orjson` -> `meteorjson` `3.13.0` `armv7l` wheel + `s6-overlay` hook; releases `v1.0.0` host the prebuilt `armv7l` wheel)

@@ -1,7 +1,7 @@
 services:
   homeassistant:
     container_name: homeassistant
-    image: ghcr.io/home-assistant/home-assistant:2025.11.3
+    image: ghcr.io/mehulboricha/ha-2025-11-base:latest
     restart: unless-stopped
     privileged: true
     network_mode: host

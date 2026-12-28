@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 
-FROM ghcr.io/home-assistant/home-assistant:2025.11.3
+FROM ghcr.io/mehulboricha/ha-2025-11-base:latest
 
 LABEL org.opencontainers.image.title="HA 2025.11 LTS" \
       org.opencontainers.image.description="HA 2025.11 LTS — Unified security, OS hardening, and integration compatibility image for Home Assistant 2025.11.3 (armv7l/amd64)" \

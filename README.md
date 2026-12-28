@@ -81,7 +81,7 @@ docker buildx build --platform linux/arm/v7 --build-arg HA_LTS_UPGRADE_AIOHTTP=0
 
 ### Option 2 — Drop-in `s6-overlay` Runtime Auto-Patch (Stock Image)
 
-Mount `apply-patches.sh` and `patches/` into the stock `ghcr.io/home-assistant/home-assistant:2025.11.3` container. `s6-overlay` runs `/etc/cont-init.d/99-ha-lts-patch` before Home Assistant Core starts. Subsequent container restarts complete in **< 1 second** via idempotency checks, and downloaded wheels are cached in `/config/.ha-lts-cache` for offline container recreates.
+Mount `apply-patches.sh` and `patches/` into the mirrored `2025.11.3` base image (`ghcr.io/mehulboricha/ha-2025-11-base:latest`). `s6-overlay` runs `/etc/cont-init.d/99-ha-lts-patch` before Home Assistant Core starts. Subsequent container restarts complete in **< 1 second** via idempotency checks, and downloaded wheels are cached in `/config/.ha-lts-cache` for offline container recreates.
 
 See [`docker-compose.example.yml`](docker-compose.example.yml):
 
@@ -89,7 +89,7 @@ See [`docker-compose.example.yml`](docker-compose.example.yml):
 services:
   homeassistant:
     container_name: homeassistant
-    image: ghcr.io/home-assistant/home-assistant:2025.11.3
+    image: ghcr.io/mehulboricha/ha-2025-11-base:latest
     restart: unless-stopped
     privileged: true
     network_mode: host
