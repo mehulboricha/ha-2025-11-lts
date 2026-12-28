@@ -119,7 +119,8 @@
   - Runs on `push` to `main`, `pull_request`, weekly `schedule` (`0 3 * * 0` UTC), and `workflow_dispatch`.
   - `verify-amd64`: native build + `/opt/ha-lts/verify.py --allow-non-armv7` + informational `trivy` & `pip-audit` scans.
   - `verify-armv7`: QEMU `linux/arm/v7` build + full `/opt/ha-lts/verify.py`.
-  - `publish-ghcr`: on non-PR runs, builds & pushes `linux/arm/v7,linux/amd64` to `ghcr.io/mehulboricha/ha-2025-11-lts:latest` (`provenance: false`, `sbom: false`) and prunes all older GHCR package versions without the `latest` tag.
+  - `publish-ghcr`: on non-PR runs, builds & pushes `linux/arm/v7,linux/amd64` to `ghcr.io/mehulboricha/ha-2025-11-lts:latest` (`provenance: false`, `sbom: false`) and prunes all older GHCR package versions without the `latest` tag **while preserving all untagged child platform manifests referenced by `:latest`**.
+  - **GHCR Multi-Arch Pruning Gotcha:** In a multi-arch OCI index on GHCR, only the top-level index carries the `latest` tag; the per-arch child manifests (`linux/arm/v7`, `linux/amd64`) are untagged. Never prune untagged GHCR versions blindly—always resolve `.manifests[].digest` via `docker buildx imagetools inspect --raw ...:latest` first, abort if empty, preserve those child digests, and verify each child digest resolves post-prune.
 - **Additional Docs:** `docs/HARDENING.md` (Tailscale/WireGuard, Cloudflare mTLS, `configuration.yaml` `http:`, Caddy/Nginx headers).
 
 ---
