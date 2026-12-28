@@ -106,10 +106,28 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           pkg_url="/users/${{ github.repository_owner }}/packages/container/ha-2025-11-lts/versions"
+          keep_digests="$(docker buildx imagetools inspect --raw "ghcr.io/${{ github.repository_owner }}/ha-2025-11-lts:latest" | jq -r '.manifests[]?.digest // empty')"
+          if [ -z "$keep_digests" ]; then
+            echo "WARNING: Could not resolve child manifest digests for :latest; skipping prune."
+            exit 0
+          fi
+          echo "Preserving child manifests:"
+          echo "$keep_digests"
           gh api --paginate "$pkg_url" \
-            --jq '.[] | select((.metadata.container.tags // []) | index("latest") | not) | .id' \
-          | while read -r vid; do
+            --jq '.[] | select((.metadata.container.tags // []) | index("latest") | not) | "\(.id)\t\(.name)"' \
+          | while IFS=$'\t' read -r vid digest; do
               [ -z "$vid" ] && continue
-              echo "Deleting old GHCR version id: $vid"
+              if printf '%s\n' "$keep_digests" | grep -Fxq "$digest"; then
+                echo "Keeping child manifest $digest (id: $vid)"
+                continue
+              fi
+              echo "Deleting old GHCR version $digest (id: $vid)"
               gh api -X DELETE "$pkg_url/$vid" || true
             done
+
+      - name: Verify :latest index and child manifests are intact
+        run: |
+          for digest in $(docker buildx imagetools inspect --raw "ghcr.io/${{ github.repository_owner }}/ha-2025-11-lts:latest" | jq -r '.manifests[].digest'); do
+            echo "Verifying child manifest $digest..."
+            docker buildx imagetools inspect --raw "ghcr.io/${{ github.repository_owner }}/ha-2025-11-lts@${digest}" >/dev/null
+          done
