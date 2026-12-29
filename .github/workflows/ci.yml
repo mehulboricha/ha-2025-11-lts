@@ -62,7 +62,7 @@ jobs:
           done
           test "$ok" -eq 1
           ! docker logs ha-smoke 2>&1 | grep -E "ERROR|CRITICAL|Traceback"
-          docker rm -f ha-smoke && rm -rf "${TMP_CFG}"
+          docker rm -f ha-smoke && sudo rm -rf "${TMP_CFG}"
 
       - name: Run Trivy vulnerability scan (informational)
         uses: aquasecurity/trivy-action@v0.36.0
