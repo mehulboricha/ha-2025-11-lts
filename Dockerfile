@@ -41,6 +41,7 @@ COPY tests/verify.py /opt/ha-lts/verify.py
 COPY --from=native-builder /wheels /opt/ha-lts/native-wheels
 
 RUN chmod +x /opt/ha-lts/apply-patches.sh /opt/ha-lts/patches/*.sh /opt/ha-lts/patches/*.py /opt/ha-lts/verify.py \
+    && apk add --no-cache freetype lcms2 libjpeg-turbo libwebp openjpeg tiff \
     && sh /opt/ha-lts/apply-patches.sh \
     && rm -rf /opt/ha-lts/native-wheels /tmp/ha-lts-build-cache /var/cache/apk/* /root/.cache/pip /root/.cache/uv \
     && find /usr/src/homeassistant -name '*.ha-lts.bak' -delete
