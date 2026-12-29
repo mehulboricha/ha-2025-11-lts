@@ -137,7 +137,12 @@ for patch_file in "${HA_LTS_PATCH_DIR}"/[0-9][0-9]-*; do
         0)  status="APPLIED" ;;
         10) status="ALREADY_PATCHED" ;;
         11) status="SKIPPED" ;;
-        12) status="OFFLINE_DEFERRED" ;;
+        12)
+            status="OFFLINE_DEFERRED"
+            if [ "${HA_LTS_FAIL_OPEN}" != "1" ]; then
+                FAILED_COUNT=$((FAILED_COUNT + 1))
+            fi
+            ;;
         *)
             status="FAILED"
             FAILED_COUNT=$((FAILED_COUNT + 1))

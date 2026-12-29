@@ -82,26 +82,23 @@ if [ -z "${TMP_DIR}" ] || [ ! -d "${TMP_DIR}" ]; then
 fi
 trap 'rm -rf "${TMP_DIR}"' EXIT INT TERM
 
-log "Downloading ${TARBALL} from ${DL_URL}..."
-if command -v curl >/dev/null 2>&1; then
-    curl -fsSL --connect-timeout 15 --max-time 120 -o "${TMP_DIR}/${TARBALL}" "${DL_URL}" || {
-        log "WARNING: Failed to download ${TARBALL} (offline or release not built yet); deferring."
-        exit 12
-    }
-elif command -v wget >/dev/null 2>&1; then
-    wget -q -T 30 -O "${TMP_DIR}/${TARBALL}" "${DL_URL}" || {
-        log "WARNING: Failed to download ${TARBALL} (offline or release not built yet); deferring."
-        exit 12
-    }
-else
-    log "WARNING: Neither curl nor wget found; deferring."
-    exit 12
+mkdir -p "${TMP_DIR}/wheels"
+download_ok=0
+if command -v curl >/dev/null 2>&1 && curl -fsSL --connect-timeout 15 --max-time 120 -o "${TMP_DIR}/${TARBALL}" "${DL_URL}"; then
+    tar -xzf "${TMP_DIR}/${TARBALL}" -C "${TMP_DIR}/wheels" && download_ok=1
+elif command -v wget >/dev/null 2>&1 && wget -q -T 30 -O "${TMP_DIR}/${TARBALL}" "${DL_URL}"; then
+    tar -xzf "${TMP_DIR}/${TARBALL}" -C "${TMP_DIR}/wheels" && download_ok=1
 fi
 
-mkdir -p "${TMP_DIR}/wheels"
-if ! tar -xzf "${TMP_DIR}/${TARBALL}" -C "${TMP_DIR}/wheels"; then
-    log "ERROR: Failed to extract ${TARBALL}."
-    exit 1
+if [ "${download_ok}" -eq 0 ]; then
+    log "Release asset ${TARBALL} unavailable; trying PyPI binary wheels (${ARCH})..."
+    if "${PIP_BIN}" download --only-binary=:all: --no-deps --dest "${TMP_DIR}/wheels" \
+        "Brotli==${BROTLI_VER}" "pillow==${PILLOW_VER}" "cryptography==${CRYPTO_VER}" >/dev/null 2>&1; then
+        download_ok=1
+    else
+        log "WARNING: Failed to obtain native wheels for ${ARCH} (offline or no binary wheel); deferring."
+        exit 12
+    fi
 fi
 
 if mkdir -p "${CACHE_ARCH_DIR}" 2>/dev/null && [ -w "${CACHE_ARCH_DIR}" ]; then
