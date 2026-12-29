@@ -1,0 +1,73 @@
+name: Build Native Wheels
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-wheels:
+    name: Build Native Wheels (${{ matrix.arch }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: linux/arm/v7
+            arch: armv7l
+          - platform: linux/amd64
+            arch: x86_64
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: docker/setup-qemu-action@v4
+        if: matrix.arch == 'armv7l'
+        with:
+          platforms: arm
+
+      - uses: docker/setup-buildx-action@v4
+
+      - name: Build native wheels (${{ matrix.arch }})
+        uses: docker/build-push-action@v7
+        with:
+          context: ./wheel-builder
+          platforms: ${{ matrix.platform }}
+          target: export
+          outputs: type=local,dest=./dist-${{ matrix.arch }}
+
+      - name: Package tarball
+        run: |
+          tar -czf "native-wheels-${{ matrix.arch }}.tar.gz" -C "./dist-${{ matrix.arch }}" .
+          ls -lh "native-wheels-${{ matrix.arch }}.tar.gz"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: native-wheels-${{ matrix.arch }}
+          path: native-wheels-${{ matrix.arch }}.tar.gz
+
+  publish-release:
+    name: Publish to native-wheels Release
+    needs: [build-wheels]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+          path: ./release-assets
+
+      - name: Generate SHA256SUMS and upload to native-wheels release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd release-assets
+          sha256sum native-wheels-*.tar.gz > SHA256SUMS
+          cat SHA256SUMS
+          if gh release view native-wheels --repo "${{ github.repository }}" >/dev/null 2>&1; then
+            gh release upload native-wheels --repo "${{ github.repository }}" --clobber native-wheels-*.tar.gz SHA256SUMS
+          else
+            gh release create native-wheels --repo "${{ github.repository }}" \
+              --title "Prebuilt Native Wheels (Brotli, Pillow, Cryptography)" \
+              --notes "Prebuilt cp313 musllinux wheels for ha-2025-11-lts (automated by build-native-wheels.yml)." \
+              native-wheels-*.tar.gz SHA256SUMS
+          fi

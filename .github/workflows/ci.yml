@@ -3,8 +3,18 @@ name: CI
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+      - "LICENSE"
+      - ".github/ISSUE_TEMPLATE/**"
   pull_request:
     branches: [main]
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+      - "LICENSE"
+      - ".github/ISSUE_TEMPLATE/**"
   schedule:
     # Weekly rebuild every Sunday at 03:00 UTC to pick up Alpine 3.22.x security updates
     - cron: "0 3 * * 0"
@@ -20,13 +30,39 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - uses: docker/setup-buildx-action@v4
+
       - name: Build hardened image
-        run: docker build -t ha-2025-11-lts:test .
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          platforms: linux/amd64
+          load: true
+          tags: ha-2025-11-lts:test
+          cache-from: type=gha,scope=amd64
+          cache-to: type=gha,mode=max,scope=amd64
 
       - name: Run baked-in verification suite
         run: |
           docker run --rm --entrypoint /usr/local/bin/python3 \
             ha-2025-11-lts:test /opt/ha-lts/verify.py
+
+      - name: Live Home Assistant boot smoke test
+        run: |
+          TMP_CFG=$(mktemp -d /tmp/ha-smoke-cfg.XXXXXX)
+          docker run -d --name ha-smoke -p 18123:8123 -v "${TMP_CFG}:/config" ha-2025-11-lts:test
+          ok=0
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:18123/ >/dev/null 2>&1; then
+              echo "HA HTTP 200 OK after $((i*2))s"
+              ok=1
+              break
+            fi
+            sleep 2
+          done
+          test "$ok" -eq 1
+          ! docker logs ha-smoke 2>&1 | grep -E "ERROR|CRITICAL|Traceback"
+          docker rm -f ha-smoke && rm -rf "${TMP_CFG}"
 
       - name: Run Trivy vulnerability scan (informational)
         uses: aquasecurity/trivy-action@v0.36.0
@@ -61,6 +97,8 @@ jobs:
           platforms: linux/arm/v7
           load: true
           tags: ha-2025-11-lts:armv7-test
+          cache-from: type=gha,scope=armv7
+          cache-to: type=gha,mode=max,scope=armv7
 
       - name: Run baked-in verification suite on armv7l
         run: |
@@ -100,6 +138,9 @@ jobs:
           provenance: false
           sbom: false
           tags: ghcr.io/${{ github.repository_owner }}/ha-2025-11-lts:latest
+          cache-from: |
+            type=gha,scope=amd64
+            type=gha,scope=armv7
 
       - name: Prune older GHCR package versions
         env:

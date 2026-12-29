@@ -89,8 +89,9 @@
 9. **`patches/09-core-deps-security.sh` — Pure-Python Core/Transport & Auth Security Bumps**
    - Upgrades `urllib3==2.8.0`, `anyio==4.14.2`, `werkzeug==3.1.9`, `authlib==1.9.1`, `PyJWT==2.15.1` (`CVE-2026-102268`), and `certifi==2026.11.20` (`CVE-2026-144304`), cached in `${HA_LTS_CACHE_DIR}/wheels/core-deps`. Note: `homeassistant 2025.11.3` `METADATA` pins `PyJWT==2.10.1` (handled in `tests/verify.py`).
 
-10. **`patches/10-native-deps-security.sh` — Multi-Stage Compiled Native Security Bumps**
-    - `Dockerfile` includes a `native-builder` stage that compiles `Brotli==1.2.1` (`CVE-2026-111497`), `pillow==13.0.0` (`CVE-2026-112393`), and `cryptography==46.0.7` (`CVE-2026-26007`, satisfies `pyopenssl 25.3.0`'s `<47,>=45.0.7`) into `/opt/ha-lts/native-wheels`. Skips (`11`) at runtime in Option 2 if prebuilt wheels are absent. Note: `homeassistant 2025.11.3` `METADATA` pins `cryptography==46.0.2` and `Pillow==12.0.0` (handled in `tests/verify.py`).
+10. **`patches/10-native-deps-security.sh` — Prebuilt Native Security Bumps**
+    - `wheel-builder/Dockerfile` + `.github/workflows/build-native-wheels.yml` (`workflow_dispatch`) compile `Brotli==1.2.1` (`CVE-2026-111497`), `pillow==13.0.0` (`CVE-2026-112393`), and `cryptography==46.0.7` (`CVE-2026-26007`, satisfies `pyopenssl 25.3.0`'s `<47,>=45.0.7`) for `armv7l` and `x86_64`, publishing `native-wheels-<arch>.tar.gz` to the `native-wheels` GitHub Release.
+    - `10-native-deps-security.sh` checks `/opt/ha-lts/native-wheels`, `${HA_LTS_CACHE_DIR}/wheels/native/<arch>`, or downloads from `native-wheels` release (offline-resilient, returns `12` if unavailable). Note: `homeassistant 2025.11.3` `METADATA` pins `cryptography==46.0.2` and `Pillow==12.0.0` (handled in `tests/verify.py`).
 
 ---
 
