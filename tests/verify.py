@@ -323,7 +323,11 @@ def test_alpine_tls_and_pip() -> None:
             for ln in lines
             if not (
                 ln.startswith("homeassistant ")
-                and ("aiohttp==3.13.2" in ln or "yarl==1.22.0" in ln)
+                and (
+                    "aiohttp==3.13.2" in ln
+                    or "yarl==1.22.0" in ln
+                    or "PyJWT==2.10.1" in ln
+                )
             )
         ]
         assert not unexpected, f"pip check failed:\n{res.stdout}\n{res.stderr}"
@@ -365,10 +369,13 @@ def test_core_deps_versions() -> None:
     assert _ver("anyio") >= (4, 14, 2), f"anyio={m.version('anyio')}"
     assert _ver("werkzeug") >= (3, 1, 9), f"werkzeug={m.version('werkzeug')}"
     assert _ver("authlib") >= (1, 9, 1), f"authlib={m.version('authlib')}"
+    assert _ver("PyJWT") >= (2, 15, 1), f"PyJWT={m.version('PyJWT')}"
+    assert _ver("certifi") >= (2026, 11, 20), f"certifi={m.version('certifi')}"
     print(
         "[PASS] Core deps OK: "
         f"urllib3={m.version('urllib3')}, anyio={m.version('anyio')}, "
-        f"werkzeug={m.version('werkzeug')}, authlib={m.version('authlib')}"
+        f"werkzeug={m.version('werkzeug')}, authlib={m.version('authlib')}, "
+        f"PyJWT={m.version('PyJWT')}, certifi={m.version('certifi')}"
     )
 
 

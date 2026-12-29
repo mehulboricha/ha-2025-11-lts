@@ -14,7 +14,7 @@ Home Assistant `2025.12` dropped 32-bit ARM (`armv7l`) support, making `2025.11.
 - **Backported Home Assistant Core CVE fixes** (using AST/anchored Python patching with `py_compile` verification and automatic rollback)
 - **Upgraded `async-upnp-client` (`0.49.2`)** for SSDP & UPnP SSRF protection
 - **Upgraded `aiohttp` (`3.14.4`)** (`cp313-musllinux_1_2_armv7l`, fixing 20+ `PYSEC-2026-*` CVEs)
-- **Upgraded Core/transport deps** (`urllib3 2.8.0`, `anyio 4.14.2`, `werkzeug 3.1.9`, `authlib 1.9.1`)
+- **Upgraded Core/transport deps** (`urllib3 2.8.0`, `anyio 4.14.2`, `werkzeug 3.1.9`, `authlib 1.9.1`, `PyJWT 2.15.1`, `certifi 2026.11.20`)
 - **Backported LG webOS TV (`2026.12.3`) + `aiowebostv==2.0.3`** for modern LG TV pairing
 - **Offline-resilient, fail-open** `s6-overlay` boot hook or pre-baked multi-arch GHCR image (`ghcr.io/mehulboricha/ha-2025-11-lts:latest`)
 
@@ -32,7 +32,7 @@ Home Assistant `2025.12` dropped 32-bit ARM (`armv7l`) support, making `2025.11.
 | `CVE-2026-91131`, `CVE-2026-75515` | `async-upnp-client` (`0.49.2`: `is_valid_location` + UPnP service URL validation) | `async-upnp-client >= 0.48.1` | [`06-cve-2026-91131-ssdp-ssrf.sh`](patches/06-cve-2026-91131-ssdp-ssrf.sh) | Enabled |
 | `aiohttp` <= `3.14.3` | `aiohttp==3.14.4` (`cp313-musllinux_1_2_armv7l`) + `yarl==1.25.1` | `aiohttp >= 3.14.4` | [`07-aiohttp-optional.sh`](patches/07-aiohttp-optional.sh) | Enabled (`HA_LTS_UPGRADE_AIOHTTP=1`) |
 | LG webOS TV pairing (`403`/`401` / WSS 3001) | `homeassistant/components/webostv` + `aiowebostv==2.0.3` | HA `2026.12.3` | [`08-webostv-fix.sh`](patches/08-webostv-fix.sh) | Enabled |
-| Core/transport CVEs (`PYSEC-2026-*`) | `urllib3==2.8.0`, `anyio==4.14.2`, `werkzeug==3.1.9`, `authlib==1.9.1` | Latest pure-Python | [`09-core-deps-security.sh`](patches/09-core-deps-security.sh) | Enabled |
+| Core/transport & Auth CVEs (`CVE-2026-102268`, `CVE-2026-144304`, `PYSEC-2026-*`) | `urllib3==2.8.0`, `anyio==4.14.2`, `werkzeug==3.1.9`, `authlib==1.9.1`, `PyJWT==2.15.1`, `certifi==2026.11.20` | Latest pure-Python | [`09-core-deps-security.sh`](patches/09-core-deps-security.sh) | Enabled |
 
 > **Note on `07-aiohttp-optional.sh`:** Home Assistant `2025.11.3` pins `aiohttp==3.13.2` and `yarl==1.22.0` in its package metadata. Upgrading to `3.14.4` (+ `yarl==1.25.1`) is runtime-compatible, though `pip check` will note those two `homeassistant` metadata pins. Enabled by default; set `HA_LTS_UPGRADE_AIOHTTP=0` to keep stock `3.13.2`. Always keep Home Assistant behind network isolation (Tailscale, WireGuard, or Cloudflare Access) as your primary boundary.
 
@@ -147,7 +147,7 @@ This executes live PoC tests against the patched runtime:
 5. `CVE-2026-91131` & `CVE-2026-75515`: `is_valid_location()` rejects `localhost`, `*.localhost`, decimal/loopback/metadata IPs while allowing LAN IPv4/IPv6 URLs
 6. OpenSSL version, CA certificate bundle loading, `aiohttp >= 3.14.4`, and `pip check`
 7. LG webOS TV (`2026.12.3`) backport and `aiowebostv >= 2.0.3`
-8. Core/transport dependency bumps (`urllib3 >= 2.8.0`, `anyio >= 4.14.2`, `werkzeug >= 3.1.9`, `authlib >= 1.9.1`)
+8. Core/transport & auth dependency bumps (`urllib3 >= 2.8.0`, `anyio >= 4.14.2`, `werkzeug >= 3.1.9`, `authlib >= 1.9.1`, `PyJWT >= 2.15.1`, `certifi >= 2026.11.20`)
 
 ---
 

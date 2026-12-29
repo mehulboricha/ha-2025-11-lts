@@ -14,7 +14,7 @@ All notable changes to `ha-2025-11-lts` will be documented in this file.
 - `06-cve-2026-91131-ssdp-ssrf.sh`: Upgrades `async-upnp-client` to `0.49.2` (fixing `CVE-2026-91131` and `CVE-2026-75515`) with offline wheel caching and `is_valid_location` verification.
 - `07-aiohttp-optional.sh`: `aiohttp==3.14.4` (+ `yarl==1.25.1`) security bump (enabled by default; `HA_LTS_UPGRADE_AIOHTTP=0` to skip).
 - `08-webostv-fix.sh`: Backports HA `2026.12.3` LG webOS TV (`webostv`) integration + `aiowebostv==2.0.3` (from `ha-2025-11-webostv-fix`).
-- `09-core-deps-security.sh`: Upgrades `urllib3==2.8.0`, `anyio==4.14.2`, `werkzeug==3.1.9`, `authlib==1.9.1` (zero `pip check` conflicts).
+- `09-core-deps-security.sh`: Upgrades `urllib3==2.8.0`, `anyio==4.14.2`, `werkzeug==3.1.9`, `authlib==1.9.1`, `PyJWT==2.15.1`, `certifi==2026.11.20`.
 - Dual deployment via `s6-overlay` (`apply-patches.sh` mounted at `/etc/cont-init.d/99-ha-lts-patch`) and optional multi-stage `Dockerfile`.
 - Functional & exploit-regression test suite (`tests/verify.py`, also baked into `/opt/ha-lts/verify.py` in the image).
 - Weekly scheduled GHCR rebuilds (`:latest`, automatically pruning older package versions), `trivy` + `pip-audit` CI scans, OCI labels, and [docs/HARDENING.md](docs/HARDENING.md).
