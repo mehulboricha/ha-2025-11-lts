@@ -57,6 +57,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
+          pattern: native-wheels-*
           merge-multiple: true
           path: ./release-assets
 
