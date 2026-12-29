@@ -327,6 +327,8 @@ def test_alpine_tls_and_pip() -> None:
                     "aiohttp==3.13.2" in ln
                     or "yarl==1.22.0" in ln
                     or "PyJWT==2.10.1" in ln
+                    or "cryptography==46.0.2" in ln
+                    or "Pillow==12.0.0" in ln
                 )
             )
         ]
@@ -371,11 +373,20 @@ def test_core_deps_versions() -> None:
     assert _ver("authlib") >= (1, 9, 1), f"authlib={m.version('authlib')}"
     assert _ver("PyJWT") >= (2, 15, 1), f"PyJWT={m.version('PyJWT')}"
     assert _ver("certifi") >= (2026, 11, 20), f"certifi={m.version('certifi')}"
+    assert _ver("Brotli") >= (1, 2, 1), f"Brotli={m.version('Brotli')}"
+    assert _ver("pillow") >= (13, 0, 0), f"pillow={m.version('pillow')}"
+    assert _ver("cryptography") >= (46, 0, 7), f"cryptography={m.version('cryptography')}"
+    from PIL import Image
+    import brotli
+    from cryptography.fernet import Fernet
+    assert Image.__name__ and hasattr(brotli, "decompress") and Fernet.generate_key()
     print(
-        "[PASS] Core deps OK: "
+        "[PASS] Core & native deps OK: "
         f"urllib3={m.version('urllib3')}, anyio={m.version('anyio')}, "
         f"werkzeug={m.version('werkzeug')}, authlib={m.version('authlib')}, "
-        f"PyJWT={m.version('PyJWT')}, certifi={m.version('certifi')}"
+        f"PyJWT={m.version('PyJWT')}, certifi={m.version('certifi')}, "
+        f"Brotli={m.version('Brotli')}, pillow={m.version('pillow')}, "
+        f"cryptography={m.version('cryptography')}"
     )
 
 

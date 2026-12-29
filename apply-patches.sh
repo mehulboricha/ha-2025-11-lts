@@ -22,6 +22,7 @@ HA_LTS_SKIP_CORE_CVES="${HA_LTS_SKIP_CORE_CVES:-0}"
 HA_LTS_UPGRADE_AIOHTTP="${HA_LTS_UPGRADE_AIOHTTP:-1}"
 HA_LTS_SKIP_WEBOSTV="${HA_LTS_SKIP_WEBOSTV:-0}"
 HA_LTS_SKIP_CORE_DEPS="${HA_LTS_SKIP_CORE_DEPS:-0}"
+HA_LTS_SKIP_NATIVE_DEPS="${HA_LTS_SKIP_NATIVE_DEPS:-0}"
 HA_LTS_DRY_RUN="${HA_LTS_DRY_RUN:-0}"
 HA_LTS_FAIL_OPEN="${HA_LTS_FAIL_OPEN:-1}"
 
@@ -76,6 +77,7 @@ patch_cves() {
         07-aiohttp-optional*)       echo "aiohttp 3.14.4" ;;
         08-webostv-fix*)            echo "LG webOS TV 2026.12.3 fix" ;;
         09-core-deps-security*)     echo "urllib3/anyio/werkzeug/authlib" ;;
+        10-native-deps-security*)   echo "Brotli/pillow/cryptography" ;;
         *)                          echo "-" ;;
     esac
 }
@@ -94,6 +96,8 @@ should_skip_patch() {
             [ "${HA_LTS_SKIP_WEBOSTV}" = "1" ] && return 0 ;;
         09-core-deps-security*)
             [ "${HA_LTS_SKIP_CORE_DEPS}" = "1" ] && return 0 ;;
+        10-native-deps-security*)
+            [ "${HA_LTS_SKIP_NATIVE_DEPS}" = "1" ] && return 0 ;;
     esac
     return 1
 }

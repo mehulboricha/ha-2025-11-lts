@@ -11,6 +11,43 @@ Do **not** port-forward port `8123` on your router. Use one of:
 - **Tailscale / WireGuard (Recommended):** Keep Home Assistant strictly on your LAN + private mesh VPN. Zero public attack surface.
 - **Cloudflare Tunnel + mTLS / Cloudflare Access:** If you need external access without a VPN client, put Home Assistant behind a Cloudflare Tunnel with **mTLS client certificates** (natively supported by the iOS/Android Home Assistant Companion App) or **Cloudflare Access** SSO so unauthenticated requests never reach Home Assistant.
 
+### Cloudflare Tunnel WAF & Rate-Limiting (When Cloudflare Access / mTLS Cannot Be Used)
+
+If you must expose Home Assistant through a Cloudflare Tunnel without Access or mTLS (for example, for webhooks or smart-assistant integrations), configure these **Cloudflare Dashboard** rules on your zone (free plan supports 1 rate-limiting rule + 5 custom WAF rules):
+
+1. **Rate-Limit Authentication Endpoints (Free Plan — Security → WAF → Rate limiting rules):**
+   - **Rule name:** `HA Auth Rate Limit`
+   - **When incoming requests match:**
+     ```text
+     (http.host eq "ha.yourdomain.com" and starts_with(http.request.uri.path, "/auth/"))
+     ```
+   - **Characteristics:** `IP`
+   - **Requests:** `10` requests in `10 seconds` (or `1 minute` if available) → **Action:** `Block` for `1 minute` (or `10 seconds` on Free plan).
+
+2. **Block Unneeded Admin/Backup Paths Externally (Security → WAF → Custom rules):**
+   - **Rule name:** `Block HA Backup & Hassio APIs Externally`
+   - **When incoming requests match:**
+     ```text
+     (http.host eq "ha.yourdomain.com" and (starts_with(http.request.uri.path, "/api/backup") or starts_with(http.request.uri.path, "/api/hassio")))
+     ```
+   - **Action:** `Block` (manage backups on LAN only).
+
+3. **Block Known Bad Methods / Scanners (Security → WAF → Custom rules):**
+   - **Rule name:** `HA Bot / Scanner Filter`
+   - **When incoming requests match:**
+     ```text
+     (http.host eq "ha.yourdomain.com" and (http.request.uri.path contains ".php" or http.request.uri.path contains ".env" or http.request.uri.path contains "wp-admin"))
+     ```
+   - **Action:** `Block`
+
+4. **Enable Bot Fight Mode & TLS 1.2+:**
+   - **Security → Bots:** Turn on **Bot Fight Mode**.
+   - **SSL/TLS → Edge Certificates:** Set **Minimum TLS Version** to `TLS 1.2`, enable **Always Use HTTPS**.
+
+5. **On Home Assistant (`configuration.yaml`):**
+   - Enable **MFA (TOTP)** on every user account.
+   - Set `ip_ban_enabled: true`, `login_attempts_threshold: 5`, and `use_x_forwarded_for: true` with `trusted_proxies` set to your `cloudflared` container/host IP (not `0.0.0.0/0`) so HA bans the real client IP, not `cloudflared`.
+
 ---
 
 ## 2. Home Assistant `configuration.yaml` Hardening

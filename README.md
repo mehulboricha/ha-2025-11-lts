@@ -15,6 +15,7 @@ Home Assistant `2025.12` dropped 32-bit ARM (`armv7l`) support, making `2025.11.
 - **Upgraded `async-upnp-client` (`0.49.2`)** for SSDP & UPnP SSRF protection
 - **Upgraded `aiohttp` (`3.14.4`)** (`cp313-musllinux_1_2_armv7l`, fixing 20+ `PYSEC-2026-*` CVEs)
 - **Upgraded Core/transport deps** (`urllib3 2.8.0`, `anyio 4.14.2`, `werkzeug 3.1.9`, `authlib 1.9.1`, `PyJWT 2.15.1`, `certifi 2026.11.20`)
+- **Compiled & upgraded native security deps** (`Brotli 1.2.1`, `pillow 13.0.0`, `cryptography 46.0.7`) in the pre-baked GHCR image
 - **Backported LG webOS TV (`2026.12.3`) + `aiowebostv==2.0.3`** for modern LG TV pairing
 - **Offline-resilient, fail-open** `s6-overlay` boot hook or pre-baked multi-arch GHCR image (`ghcr.io/mehulboricha/ha-2025-11-lts:latest`)
 
@@ -33,6 +34,7 @@ Home Assistant `2025.12` dropped 32-bit ARM (`armv7l`) support, making `2025.11.
 | `aiohttp` <= `3.14.3` | `aiohttp==3.14.4` (`cp313-musllinux_1_2_armv7l`) + `yarl==1.25.1` | `aiohttp >= 3.14.4` | [`07-aiohttp-optional.sh`](patches/07-aiohttp-optional.sh) | Enabled (`HA_LTS_UPGRADE_AIOHTTP=1`) |
 | LG webOS TV pairing (`403`/`401` / WSS 3001) | `homeassistant/components/webostv` + `aiowebostv==2.0.3` | HA `2026.12.3` | [`08-webostv-fix.sh`](patches/08-webostv-fix.sh) | Enabled |
 | Core/transport & Auth CVEs (`CVE-2026-102268`, `CVE-2026-144304`, `PYSEC-2026-*`) | `urllib3==2.8.0`, `anyio==4.14.2`, `werkzeug==3.1.9`, `authlib==1.9.1`, `PyJWT==2.15.1`, `certifi==2026.11.20` | Latest pure-Python | [`09-core-deps-security.sh`](patches/09-core-deps-security.sh) | Enabled |
+| Native C/Rust CVEs (`CVE-2026-111497`, `CVE-2026-112393`, `CVE-2026-26007`) | `Brotli==1.2.1`, `pillow==13.0.0`, `cryptography==46.0.7` | Compiled multi-arch | [`10-native-deps-security.sh`](patches/10-native-deps-security.sh) | Enabled (Option 1 image) |
 
 > **Note on `07-aiohttp-optional.sh`:** Home Assistant `2025.11.3` pins `aiohttp==3.13.2` and `yarl==1.22.0` in its package metadata. Upgrading to `3.14.4` (+ `yarl==1.25.1`) is runtime-compatible, though `pip check` will note those two `homeassistant` metadata pins. Enabled by default; set `HA_LTS_UPGRADE_AIOHTTP=0` to keep stock `3.13.2`. Always keep Home Assistant behind network isolation (Tailscale, WireGuard, or Cloudflare Access) as your primary boundary.
 
@@ -119,7 +121,8 @@ docker compose up -d
 | `HA_LTS_SKIP_CORE_CVES` | `0` | Set to `1` to skip Core CVE patches (`03`–`06`). |
 | `HA_LTS_UPGRADE_AIOHTTP` | `1` | Set to `0` to skip `07-aiohttp-optional.sh` (`aiohttp==3.14.4`). |
 | `HA_LTS_SKIP_WEBOSTV` | `0` | Set to `1` to skip `08-webostv-fix.sh` (`webostv` 2026.12.3 backport). |
-| `HA_LTS_SKIP_CORE_DEPS` | `0` | Set to `1` to skip `09-core-deps-security.sh` (`urllib3`, `anyio`, `werkzeug`, `authlib`). |
+| `HA_LTS_SKIP_CORE_DEPS` | `0` | Set to `1` to skip `09-core-deps-security.sh` (`urllib3`, `anyio`, `werkzeug`, `authlib`, `PyJWT`, `certifi`). |
+| `HA_LTS_SKIP_NATIVE_DEPS` | `0` | Set to `1` to skip `10-native-deps-security.sh` (`Brotli`, `pillow`, `cryptography`). |
 | `HA_LTS_APK_MAX_AGE_DAYS` | `7` | Days before `01-alpine-os.sh` re-runs `apk upgrade` on container restart. |
 | `HA_LTS_CACHE_DIR` | `/config/.ha-lts-cache` | Persistent wheel cache directory. |
 | `HA_LTS_DRY_RUN` | `0` | Set to `1` to preview actions without modifying files. |
@@ -147,7 +150,7 @@ This executes live PoC tests against the patched runtime:
 5. `CVE-2026-91131` & `CVE-2026-75515`: `is_valid_location()` rejects `localhost`, `*.localhost`, decimal/loopback/metadata IPs while allowing LAN IPv4/IPv6 URLs
 6. OpenSSL version, CA certificate bundle loading, `aiohttp >= 3.14.4`, and `pip check`
 7. LG webOS TV (`2026.12.3`) backport and `aiowebostv >= 2.0.3`
-8. Core/transport & auth dependency bumps (`urllib3 >= 2.8.0`, `anyio >= 4.14.2`, `werkzeug >= 3.1.9`, `authlib >= 1.9.1`, `PyJWT >= 2.15.1`, `certifi >= 2026.11.20`)
+8. Core/transport, auth & native dependency bumps (`urllib3 >= 2.8.0`, `anyio >= 4.14.2`, `werkzeug >= 3.1.9`, `authlib >= 1.9.1`, `PyJWT >= 2.15.1`, `certifi >= 2026.11.20`, `Brotli >= 1.2.1`, `pillow >= 13.0.0`, `cryptography >= 46.0.7`)
 
 ---
 

@@ -38,6 +38,7 @@
 - `HA_LTS_UPGRADE_AIOHTTP=0|1` (default `1`)
 - `HA_LTS_SKIP_WEBOSTV=0|1` (default `0`)
 - `HA_LTS_SKIP_CORE_DEPS=0|1` (default `0`)
+- `HA_LTS_SKIP_NATIVE_DEPS=0|1` (default `0`)
 - `HA_LTS_APK_MAX_AGE_DAYS=7` (marker stored at `/var/lib/ha-lts/alpine-os.stamp` inside container layer)
 - `HA_LTS_CACHE_DIR=/config/.ha-lts-cache`
 - `HA_LTS_DRY_RUN=0|1` (default `0`)
@@ -88,6 +89,9 @@
 9. **`patches/09-core-deps-security.sh` — Pure-Python Core/Transport & Auth Security Bumps**
    - Upgrades `urllib3==2.8.0`, `anyio==4.14.2`, `werkzeug==3.1.9`, `authlib==1.9.1`, `PyJWT==2.15.1` (`CVE-2026-102268`), and `certifi==2026.11.20` (`CVE-2026-144304`), cached in `${HA_LTS_CACHE_DIR}/wheels/core-deps`. Note: `homeassistant 2025.11.3` `METADATA` pins `PyJWT==2.10.1` (handled in `tests/verify.py`).
 
+10. **`patches/10-native-deps-security.sh` — Multi-Stage Compiled Native Security Bumps**
+    - `Dockerfile` includes a `native-builder` stage that compiles `Brotli==1.2.1` (`CVE-2026-111497`), `pillow==13.0.0` (`CVE-2026-112393`), and `cryptography==46.0.7` (`CVE-2026-26007`, satisfies `pyopenssl 25.3.0`'s `<47,>=45.0.7`) into `/opt/ha-lts/native-wheels`. Skips (`11`) at runtime in Option 2 if prebuilt wheels are absent. Note: `homeassistant 2025.11.3` `METADATA` pins `cryptography==46.0.2` and `Pillow==12.0.0` (handled in `tests/verify.py`).
+
 ---
 
 ## 4. Shared Python Patching Helper (`patches/_patch_utils.py`)
@@ -106,7 +110,7 @@
   5. `CVE-2026-91131` & `CVE-2026-75515` PoC: `is_valid_location()` + `client_factory._ipv6_hosts_match`.
   6. Alpine TLS (`OpenSSL 3.5.10+`), CA certs, `aiohttp >= 3.14.4`, and `pip check`.
   7. `aiowebostv >= 2.0.3` and all `homeassistant.components.webostv` modules import cleanly.
-  8. `urllib3 >= 2.8.0`, `anyio >= 4.14.2`, `werkzeug >= 3.1.9`, `authlib >= 1.9.1`, `PyJWT >= 2.15.1`, and `certifi >= 2026.11.20`.
+  8. `urllib3 >= 2.8.0`, `anyio >= 4.14.2`, `werkzeug >= 3.1.9`, `authlib >= 1.9.1`, `PyJWT >= 2.15.1`, `certifi >= 2026.11.20`, `Brotli >= 1.2.1`, `pillow >= 13.0.0`, and `cryptography >= 46.0.7`.
 - **Mandatory Live Home Assistant Boot Smoke Test:** Before pushing any code/patch change, always boot a real local Home Assistant container (`s6-overlay` `/init` + fresh `/config` dir), wait for `http://127.0.0.1:18123/` to return HTTP `200`, verify zero `ERROR`/`CRITICAL`/`Traceback` lines in `docker logs`, and clean up:
   ```sh
   TMP_CFG=$(mktemp -d /tmp/ha-smoke-cfg.XXXXXX)
